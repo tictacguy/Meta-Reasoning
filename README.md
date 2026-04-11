@@ -20,6 +20,8 @@ An SDK that rejects the illusion of autonomous LLM reasoning. Instead of treatin
 
 The model doesn't think. It executes. The thinking happens in the architecture around it.
 
+🌐 Meta-Reasoning Website: https://tictacguy.github.io/Meta-Reasoning/
+
 ---
 
 ## Core Thesis
