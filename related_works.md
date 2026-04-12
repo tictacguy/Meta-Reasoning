@@ -4,7 +4,7 @@
 
 Recent years have seen a rapid proliferation of techniques aimed at improving LLM reasoning without retraining — primarily through prompting, orchestration, and agent-style control loops. Despite their differences, these methods share a common assumption: **the language model remains the primary cognitive subject**, responsible both for generating content and for determining how to reason.
 
-This document maps the landscape and clarifies where Meta-Reasoning SDK departs from it.
+This document maps the landscape and clarifies where Meta Reasoning departs from it.
 
 ---
 
@@ -39,7 +39,7 @@ Work on agent frameworks (ReAct [8], Toolformer, planning–execution loops) emp
 
 ## Comparative Table
 
-| Dimension | CoT / ToT / GoT | MRP [5] | Reflexion [6] / Self-Refine [7] | Agent Loops | **Meta-Reasoning SDK** |
+| Dimension | CoT / ToT / GoT | MRP [5] | Reflexion [6] / Self-Refine [7] | Agent Loops | **Meta-Reasoning** |
 |---|---|---|---|---|---|
 | Who selects reasoning strategy? | Model | Model (two-stage) | Model | Model | **External controller** |
 | Who evaluates reasoning quality? | Model (or voting) | Model | Model | Environment + Model | **Controller (form only)** |

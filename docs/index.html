@@ -222,6 +222,14 @@
     }
     .demo-verdict strong { color: var(--text); }
 
+    /* FEATURE ITEMS */
+    .feat-item { margin: 3rem 0; }
+    .feat-item-header { display: flex; align-items: baseline; gap: 0.75rem; margin-bottom: 0.5rem; }
+    .feat-num { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 600; color: var(--brand); background: var(--brand-light); padding: 0.2rem 0.55rem; border-radius: 4px; flex-shrink: 0; }
+    .feat-item h3 { font-size: 1.1rem; font-weight: 600; color: var(--text); }
+    .feat-item > p { color: var(--muted); font-size: 0.92rem; margin-bottom: 0.75rem; max-width: 680px; }
+    .feat-sep { border: none; border-top: 1px solid var(--border); margin: 0; }
+
     footer { text-align: center; padding: 3rem 2rem; color: var(--subtle); font-size: 0.82rem; border-top: 1px solid var(--border); }
     footer a { color: var(--muted); }
 
@@ -247,6 +255,7 @@
     <a href="#demo">Demo</a>
     <a href="#architecture">Architecture</a>
     <a href="#pillars">Core Pillars</a>
+    <a href="#features">Features</a>
     <a href="#related-work">Related Work</a>
     <a href="#references">References</a>
   </div>
@@ -562,6 +571,185 @@
     <h3>Failure is a first-class output</h3>
     <p>A total break from conventional system design. The SDK does not optimize for correct answers in the minimum number of steps. It treats collapsed trajectories, contradictions, and constraint violations as informative events of the highest order.</p>
     <p>Every failure is logged in the Epistemic Ledger as a negative cognitive map — a record of which strategies were tried, which mutations produced stall, which combinations yielded unexpected behavior. The system learns not what to think, but which mental spaces to avoid or explore further. The controller can even deliberately make a task harder: <em>"This problem space is too easy. Make it impossible."</em> Failure is not a signal to retry — it is the result.</p>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-label">What you can do</div>
+  <h2>Everything you get<br>with Meta-Reasoning</h2>
+
+  <!-- F1 -->
+  <div class="feat-item">
+    <div class="feat-item-header"><span class="feat-num">01</span><h3>Reasoning Debugger</h3></div>
+    <p>Put a breakpoint in thought. Step through the cognitive loop cycle by cycle, inspect which mutations were applied and why, understand what triggered a ban, and rewind to any previous cognitive state to explore alternative trajectories.</p>
+    <div class="code-block"><div class="code-block-header"><span>debugger.py</span></div><pre><span class="tok-key">from</span> meta_reasoning <span class="tok-key">import</span> ReasoningDebugger
+
+dbg = ReasoningDebugger(backend=my_backend, max_cycles=<span class="tok-num">5</span>)
+dbg.add_breakpoint(<span class="tok-key">lambda</span> cycle, metrics, muts: metrics.entropy &lt; <span class="tok-num">1.0</span>)
+result = dbg.run(<span class="tok-str">"Your task"</span>)
+
+snap = dbg.rewind_to(<span class="tok-num">2</span>)
+print(snap.explain())
+<span class="tok-str"># === Cycle 2 [continued] ===</span>
+<span class="tok-str">#   Moves:    analogy, contradiction, compression</span>
+<span class="tok-str">#   Entropy:  1.58</span>
+<span class="tok-str">#   Constraints imposed:</span>
+<span class="tok-str">#     - BAN deduction  (dominant at 75%)</span>
+<span class="tok-str">#     - REQUIRE contradiction  (premature closure 0.82)</span></pre></div>
+  </div>
+  <hr class="feat-sep">
+
+  <!-- F2 -->
+  <div class="feat-item">
+    <div class="feat-item-header"><span class="feat-num">02</span><h3>Reasoning Policies as Code</h3></div>
+    <p>Write cognitive governance rules in Python — not prompts. Policies are versionable, testable, and reviewable in code review. This is the leap from prompt engineering to cognitive infrastructure.</p>
+    <div class="code-block"><div class="code-block-header"><span>policies.py</span></div><pre><span class="tok-key">from</span> meta_reasoning <span class="tok-key">import</span> ReasoningPolicy, PolicyRule, CognitiveEngine
+
+policy = ReasoningPolicy(<span class="tok-str">"my_policy"</span>)
+policy.add_rule(PolicyRule(
+    name=<span class="tok-str">"ban_dominant"</span>,
+    condition=<span class="tok-key">lambda</span> m, c: m.dominant_move <span class="tok-key">is not None</span>,
+    mutations=<span class="tok-key">lambda</span> m, c: [Mutation(type=MutationType.BAN, target=m.dominant_move)],
+))
+
+engine = CognitiveEngine(backend=my_backend, policy=policy)
+result = engine.run(<span class="tok-str">"Your task"</span>)</pre></div>
+  </div>
+  <hr class="feat-sep">
+
+  <!-- F3 -->
+  <div class="feat-item">
+    <div class="feat-item-header"><span class="feat-num">03</span><h3>Model-Agnostic Benchmarks</h3></div>
+    <p>Run the same governed loop on different models and compare them not by accuracy, but by cognitive behavior: how rigid are they? How diverse? How do they respond to constraints? How well do they improvise under pressure?</p>
+    <div class="code-block"><div class="code-block-header"><span>benchmark.py</span></div><pre><span class="tok-key">from</span> meta_reasoning <span class="tok-key">import</span> benchmark_models
+
+result = benchmark_models(
+    backends={<span class="tok-str">"gpt-4o"</span>: gpt, <span class="tok-str">"claude"</span>: claude, <span class="tok-str">"llama"</span>: llama},
+    task=<span class="tok-str">"Your task"</span>,
+)
+print(result.comparison_table())
+<span class="tok-str"># Model          Entropy  Closure   Stall  Violations  Cycles</span>
+<span class="tok-str"># gpt-4o            2.31     0.35    0.0%        0.00       5</span>
+<span class="tok-str"># claude            1.87     0.48   20.0%        0.40       5</span>
+<span class="tok-str"># llama             0.92     0.71   60.0%        1.20       5</span></pre></div>
+  </div>
+  <hr class="feat-sep">
+
+  <!-- F4 -->
+  <div class="feat-item">
+    <div class="feat-item-header"><span class="feat-num">04</span><h3>Cognitive Fingerprinting</h3></div>
+    <p>Every model has a cognitive signature — a profile of which strategies it prefers, which it avoids, how it reacts to pressure, and at which cycle it tends to collapse. Use it for model selection, intelligent routing, auditing, or compliance.</p>
+    <div class="code-block"><div class="code-block-header"><span>fingerprint.py</span></div><pre><span class="tok-key">from</span> meta_reasoning <span class="tok-key">import</span> fingerprint_from_result
+
+fp = fingerprint_from_result(<span class="tok-str">"gpt-4o"</span>, engine_result)
+print(fp.summary())
+<span class="tok-str"># Cognitive Fingerprint: gpt-4o</span>
+<span class="tok-str">#   Avg entropy:       2.46</span>
+<span class="tok-str">#   Stall rate:        0.0%</span>
+<span class="tok-str">#   Preferred moves:   deduction, assumption</span>
+<span class="tok-str">#   Collapse at:       [4, 7]</span>
+<span class="tok-str">#   Move distribution:</span>
+<span class="tok-str">#     deduction    17.6%</span>
+<span class="tok-str">#     assumption   17.6%</span>
+<span class="tok-str">#     analogy      17.6%</span></pre></div>
+  </div>
+  <hr class="feat-sep">
+
+  <!-- F5 -->
+  <div class="feat-item">
+    <div class="feat-item-header"><span class="feat-num">05</span><h3>Failure Atlas</h3></div>
+    <p>Instead of hiding failures, map them. Visualize them. Query them. Ask: "where does this model fail systematically?", "which mutations cause stall?", "which strategies are unstable?" — a form of cognitive observability that doesn't exist today.</p>
+    <div class="code-block"><div class="code-block-header"><span>failure_atlas.py</span></div><pre>atlas = engine.ledger.failure_atlas()
+
+atlas.by_reason()                <span class="tok-str"># group by failure cause</span>
+atlas.stall_inducing_mutations() <span class="tok-str"># which mutations caused stall?</span>
+atlas.unstable_strategies()      <span class="tok-str"># which move sequences led to failure?</span>
+atlas.query(max_entropy=<span class="tok-num">0.5</span>)    <span class="tok-str"># find low-entropy failures</span>
+
+print(atlas.summary())
+<span class="tok-str"># Failure Atlas: 3 failures</span>
+<span class="tok-str">#   cognitive stall: 2x</span>
+<span class="tok-str">#   constraint violations: 1x</span>
+<span class="tok-str">#   Stall-inducing mutations:</span>
+<span class="tok-str">#     ban:deduction + require:contradiction (2x)</span></pre></div>
+  </div>
+  <hr class="feat-sep">
+
+  <!-- F6 -->
+  <div class="feat-item">
+    <div class="feat-item-header"><span class="feat-num">06</span><h3>Deterministic Replay</h3></div>
+    <p>Same task + same controller = reproducible reasoning. Save entire sessions as JSON, reload them later, and diff two sessions frame-by-frame to detect exactly what changed. Scientific, enterprise-ready, and CI-testable.</p>
+    <div class="code-block"><div class="code-block-header"><span>replay.py</span></div><pre><span class="tok-key">from</span> meta_reasoning <span class="tok-key">import</span> record_session, ReplaySession
+
+session = record_session(result, <span class="tok-str">"task"</span>, max_cycles=<span class="tok-num">5</span>)
+session.save(<span class="tok-str">"session_v1.json"</span>)
+
+<span class="tok-str"># Later: compare two sessions</span>
+s1 = ReplaySession.load(<span class="tok-str">"session_v1.json"</span>)
+s2 = ReplaySession.load(<span class="tok-str">"session_v2.json"</span>)
+<span class="tok-key">for</span> diff <span class="tok-key">in</span> s1.diff(s2):
+    print(diff)
+<span class="tok-str"># Cycle 2 moves: ['deduction', 'analogy'] vs ['abduction', 'compression']</span>
+<span class="tok-str"># Cycle 3 entropy: 1.58 vs 0.92</span></pre></div>
+  </div>
+  <hr class="feat-sep">
+
+  <!-- F7 -->
+  <div class="feat-item">
+    <div class="feat-item-header"><span class="feat-num">07</span><h3>Anti-Hallucination via Governance</h3></div>
+    <p>Instead of filtering output after the fact, detect cognitive patterns that correlate with hallucination — high confidence with low depth, single-strategy dominance, premature closure — and break them <em>before</em> they produce output. Governance, not fact-checking.</p>
+    <div class="code-block"><div class="code-block-header"><span>hallucination.py</span></div><pre><span class="tok-key">from</span> meta_reasoning <span class="tok-key">import</span> assess_hallucination_risk
+
+risk = assess_hallucination_risk(metrics, confidence_markers=<span class="tok-num">4</span>, depth=<span class="tok-num">1</span>)
+print(risk.score)     <span class="tok-str"># 0.60</span>
+print(risk.triggers)  <span class="tok-str"># ["high_confidence_low_depth", "single_strategy"]</span>
+print(risk.preventive_mutations)
+<span class="tok-str"># [BAN deduction, REQUIRE contradiction]</span>
+<span class="tok-str"># → applied automatically before the next generation cycle</span></pre></div>
+  </div>
+  <hr class="feat-sep">
+
+  <!-- F8 -->
+  <div class="feat-item">
+    <div class="feat-item-header"><span class="feat-num">08</span><h3>Mutation Plugins</h3></div>
+    <p>An open ecosystem where the community can define new mutation operators, new cognitive constraints, and new metrics. Register a plugin and it runs alongside the built-in engine — not a closed framework, but a cognitive ecosystem.</p>
+    <div class="code-block"><div class="code-block-header"><span>plugins.py</span></div><pre><span class="tok-key">from</span> meta_reasoning <span class="tok-key">import</span> PluginRegistry, MutationPlugin, CognitiveEngine
+
+registry = PluginRegistry()
+registry.register_mutation(MutationPlugin(
+    name=<span class="tok-str">"force_narrative"</span>,
+    description=<span class="tok-str">"Always require narrative_simulation"</span>,
+    generate=<span class="tok-key">lambda</span> m, c: [Mutation(
+        type=MutationType.REQUIRE,
+        target=CognitiveMove.NARRATIVE_SIMULATION,
+    )],
+))
+
+engine = CognitiveEngine(backend=my_backend, plugin_registry=registry)</pre></div>
+  </div>
+  <hr class="feat-sep">
+
+  <!-- F9 -->
+  <div class="feat-item">
+    <div class="feat-item-header"><span class="feat-num">09</span><h3>CI/CD for Reasoning</h3></div>
+    <p>Automated cognitive regression testing that runs in your CI pipeline. Detect when a model becomes more rigid, less diverse, or more prone to stall after an update — test reasoning behavior, not just output correctness.</p>
+    <div class="code-block"><div class="code-block-header"><span>ci_test.py</span></div><pre><span class="tok-key">from</span> meta_reasoning <span class="tok-key">import</span> CognitiveCI, assert_min_entropy, assert_no_total_stall
+
+ci = CognitiveCI(backend=my_backend, max_cycles=<span class="tok-num">5</span>)
+report = ci.run(<span class="tok-str">"Your task"</span>, [
+    assert_min_entropy(<span class="tok-num">1.0</span>),
+    assert_no_total_stall(),
+    assert_min_move_diversity(<span class="tok-num">3</span>),
+])
+<span class="tok-key">assert</span> report.passed  <span class="tok-str"># fails CI if cognitive behavior regresses</span>
+print(report.summary())
+<span class="tok-str"># Cognitive CI: PASSED (0 failures / 3 assertions)</span>
+<span class="tok-str">#   ✓ min_entropy>=1.0: avg_entropy=2.46</span>
+<span class="tok-str">#   ✓ no_total_stall: outcome=max_cycles_reached</span>
+<span class="tok-str">#   ✓ move_diversity>=3: unique_moves=7</span></pre></div>
   </div>
 </section>
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "meta-reasoning"
-version = "0.0.2"
+version = "0.0.3"
 description = "Reasoning is not a property of the model — it is an emergent dynamic of external control."
 readme = "README.md"
 license = {text = "AGPL-3.0"}

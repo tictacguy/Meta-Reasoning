@@ -22,6 +22,7 @@ from .controller import CognitiveController
 from .ledger import EpistemicLedger
 from .substrate import LLMBackend, Substrate
 from .types import CognitiveMetrics, StructuredOutput
+from .plugins import PluginRegistry
 
 
 @dataclass
@@ -52,12 +53,16 @@ class CognitiveEngine:
         backend: LLMBackend,
         max_cycles: int = 6,
         max_violations: int = 2,
+        policy: object | None = None,
+        plugin_registry: PluginRegistry | None = None,
     ) -> None:
         self._substrate = Substrate(backend)
         self._ledger = EpistemicLedger()
         self._controller = CognitiveController(
             ledger=self._ledger,
             max_violations=max_violations,
+            policy=policy,
+            plugin_registry=plugin_registry,
         )
         self._max_cycles = max_cycles
 

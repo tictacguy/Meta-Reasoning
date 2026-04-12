@@ -18,6 +18,7 @@ from __future__ import annotations
 from .ledger import EpistemicLedger
 from .metrics import compute_metrics
 from .mutations import generate_mutations
+from .plugins import PluginRegistry
 from .types import (
     CognitiveMetrics,
     LedgerEntry,
@@ -34,11 +35,15 @@ class CognitiveController:
         self,
         ledger: EpistemicLedger | None = None,
         max_violations: int = 2,
+        policy: object | None = None,
+        plugin_registry: PluginRegistry | None = None,
     ) -> None:
         self._ledger = ledger or EpistemicLedger()
         self._max_violations = max_violations
         self._cycle = 0
         self._active_mutations: list[Mutation] = []
+        self._policy = policy  # ReasoningPolicy (optional)
+        self._plugins = plugin_registry
 
     @property
     def ledger(self) -> EpistemicLedger:
@@ -82,8 +87,15 @@ class CognitiveController:
         )
         self._ledger.record(entry)
 
-        # Generate next mutations based on what we observed
-        self._active_mutations = generate_mutations(metrics, self._cycle)
+        # Generate next mutations: policy > plugins > default
+        if self._policy and hasattr(self._policy, 'evaluate'):
+            self._active_mutations = self._policy.evaluate(metrics, self._cycle)
+        else:
+            self._active_mutations = generate_mutations(metrics, self._cycle)
+
+        # Append plugin mutations
+        if self._plugins:
+            self._active_mutations.extend(self._plugins.get_mutations(metrics, self._cycle))
 
         return outcome
 

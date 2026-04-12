@@ -95,13 +95,139 @@ The system does not optimize for correct answers. Failure is informative:
 - Every stall enriches the ledger
 - The system learns *which cognitive spaces to avoid*
 
+## Features
+
+### 1. Reasoning Debugger
+Put a breakpoint in thought. Step through the cognitive loop cycle by cycle, inspect mutations, understand *why* a strategy was banned, and rewind to any previous cognitive state.
+
+```python
+from meta_reasoning import ReasoningDebugger
+
+dbg = ReasoningDebugger(backend=my_backend, max_cycles=5)
+dbg.add_breakpoint(lambda cycle, metrics, muts: metrics.entropy < 1.0)
+result = dbg.run("Your task")
+
+snap = dbg.rewind_to(2)
+print(snap.explain())
+```
+
+### 2. Reasoning Policies as Code
+Write cognitive governance rules in Python — not prompts. Versionable, testable, reviewable.
+
+```python
+from meta_reasoning import ReasoningPolicy, PolicyRule, CognitiveEngine, strict_diversity_policy
+
+# Use a built-in policy
+engine = CognitiveEngine(backend=my_backend, policy=strict_diversity_policy())
+
+# Or define your own
+policy = ReasoningPolicy("my_policy")
+policy.add_rule(PolicyRule(
+    name="ban_dominant",
+    condition=lambda m, c: m.dominant_move is not None,
+    mutations=lambda m, c: [Mutation(type=MutationType.BAN, target=m.dominant_move)],
+))
+```
+
+### 3. Model-Agnostic Benchmarks
+Compare models not by accuracy, but by cognitive behavior: rigidity, diversity, constraint response, improvisation capacity.
+
+```python
+from meta_reasoning import benchmark_models
+
+result = benchmark_models(
+    backends={"gpt-4o": gpt_backend, "claude": claude_backend},
+    task="Your task",
+)
+print(result.comparison_table())
+```
+
+### 4. Cognitive Fingerprinting
+Every model has a cognitive signature. Profile which strategies it prefers, which it avoids, how it reacts to pressure, and where it collapses.
+
+```python
+from meta_reasoning import fingerprint_from_result
+
+fp = fingerprint_from_result("gpt-4o", engine_result)
+print(fp.summary())
+# → Preferred moves: deduction, assumption
+# → Stall rate: 15%
+# → Collapse at cycles: [4, 7]
+```
+
+### 5. Failure Atlas
+Instead of hiding failures: map them, visualize them, query them.
+
+```python
+atlas = engine.ledger.failure_atlas()
+atlas.by_reason()              # Group by failure cause
+atlas.stall_inducing_mutations()  # Which mutations caused stall?
+atlas.query(max_entropy=0.5)   # Find low-entropy failures
+```
+
+### 6. Deterministic Replay
+Same task + same controller = reproducible, replayable, diffable reasoning. Enterprise-ready and CI-testable.
+
+```python
+from meta_reasoning import record_session, ReplaySession
+
+session = record_session(result, "task", max_cycles=5)
+session.save("session_v1.json")
+
+# Later: compare two sessions
+s1 = ReplaySession.load("session_v1.json")
+s2 = ReplaySession.load("session_v2.json")
+print(s1.diff(s2))
+```
+
+### 7. Anti-Hallucination via Governance
+Instead of filtering output after the fact, detect cognitive patterns that correlate with hallucination and break them *before* they produce output.
+
+```python
+from meta_reasoning import assess_hallucination_risk
+
+risk = assess_hallucination_risk(metrics, confidence_markers=4, depth=1)
+# → score=0.60, triggers=["high_confidence_low_depth", "single_strategy"]
+# → preventive_mutations=[BAN deduction, REQUIRE contradiction]
+```
+
+### 8. Mutation Plugins
+An open ecosystem where the community can define new mutations, constraints, and metrics.
+
+```python
+from meta_reasoning import PluginRegistry, MutationPlugin, CognitiveEngine
+
+registry = PluginRegistry()
+registry.register_mutation(MutationPlugin(
+    name="force_narrative",
+    description="Always require narrative_simulation",
+    generate=lambda m, c: [Mutation(type=MutationType.REQUIRE, target=CognitiveMove.NARRATIVE_SIMULATION)],
+))
+engine = CognitiveEngine(backend=my_backend, plugin_registry=registry)
+```
+
+### 9. CI/CD for Reasoning
+Automated cognitive regression testing. Detect when a model becomes more rigid, less diverse, or more prone to stall — in your CI pipeline.
+
+```python
+from meta_reasoning import CognitiveCI, assert_min_entropy, assert_no_total_stall
+
+ci = CognitiveCI(backend=my_backend, max_cycles=5)
+report = ci.run("Your task", [
+    assert_min_entropy(1.0),
+    assert_no_total_stall(),
+    assert_min_move_diversity(3),
+])
+assert report.passed  # Fails CI if cognitive behavior regresses
+```
+
 ## Installation
 
 ```bash
-pip install -e .
+pip install meta-reasoning
 ```
 
-Or with dev dependencies:
+Or from source with dev dependencies:
 ```bash
 pip install -e ".[dev]"
 ```
@@ -155,15 +281,22 @@ meta_reasoning/
 ├── types.py           # Cognitive moves, traces, mutations, metrics
 ├── substrate.py       # Level 1 — LLM interface
 ├── controller.py      # Level 2 — Cognitive Controller
-├── ledger.py          # Level 3 — Epistemic Ledger
+├── ledger.py          # Level 3 — Epistemic Ledger + Failure Atlas
 ├── metrics.py         # Semantically-blind cognitive metrics
 ├── mutations.py       # Mutation operator generation
-└── engine.py          # The governed cognitive loop
+├── engine.py          # The governed cognitive loop
+├── debugger.py        # Reasoning Debugger
+├── policies.py        # Reasoning Policies as code
+├── benchmark.py       # Benchmarking & Cognitive Fingerprinting
+├── replay.py          # Deterministic Replay
+├── hallucination.py   # Anti-Hallucination Governance
+├── plugins.py         # Mutation Plugin system
+└── ci.py              # CI/CD for Reasoning
 ```
 
 ## Related Work & Philosophy
 
-For a detailed comparison with Chain-of-Thought, Tree-of-Thoughts, Meta-Reasoning Prompting, Reflexion, Self-Refine, ReAct, and other approaches — including a comparative table — see the **[full Related Work page](https://tictacguy.github.io/meta-reasoning/#related-work)** on the project website.
+For a detailed comparison with Chain-of-Thought, Tree-of-Thoughts, Meta-Reasoning Prompting, Reflexion, Self-Refine, ReAct, and other approaches — including a comparative table — see the **[full Related Work page](https://tictacguy.github.io/Meta-Reasoning/#related-work)** on the project website.
 
 The short version: every existing approach keeps the LLM as the cognitive subject. We don't. The model is a substrate. The reasoning is governed from outside.
 
