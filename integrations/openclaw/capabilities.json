@@ -1,0 +1,190 @@
+{
+  "plugin": "meta-reasoning",
+  "version": "0.0.4",
+  "description": "Cognitive heteronomy for LLMs. External governance of reasoning dynamics through observation, mutation, and structural memory.",
+  "capabilities": [
+    {
+      "id": "run_cognitive_loop",
+      "name": "Governed Cognitive Loop",
+      "description": "Execute a multi-cycle reasoning loop where an external controller observes cognitive form, computes metrics, and applies mutation operators to force the model into unexplored trajectories.",
+      "category": "reasoning",
+      "cost": "high",
+      "latency": "high",
+      "risk": "low",
+      "side_effects": ["creates_ledger_entries"],
+      "idempotent": false,
+      "input": {
+        "task": {"type": "string", "required": true},
+        "max_cycles": {"type": "integer", "required": false, "default": 5, "min": 1, "max": 20},
+        "policy": {"type": "string", "required": false, "enum": ["strict_diversity", "adversarial"]}
+      },
+      "output": {
+        "task": "string",
+        "final_outcome": "string",
+        "total_cycles": "integer",
+        "cycles": "array<CycleResult>",
+        "failure_count": "integer"
+      },
+      "failure_modes": [
+        {"condition": "all cycles exhaust without termination", "outcome": "max_cycles_reached", "severity": "info"},
+        {"condition": "constraint violations exceed threshold", "outcome": "failed", "severity": "warning"},
+        {"condition": "complete strategy repetition", "outcome": "failed", "severity": "warning"}
+      ]
+    },
+    {
+      "id": "analyze_metrics",
+      "name": "Cognitive Metrics Analysis",
+      "description": "Compute semantically-blind cognitive metrics for a reasoning trace: entropy, repetition, closure, violations, dominant move. Does not evaluate correctness.",
+      "category": "analysis",
+      "cost": "negligible",
+      "latency": "negligible",
+      "risk": "none",
+      "side_effects": [],
+      "idempotent": true,
+      "input": {
+        "moves": {"type": "array<CognitiveMove>", "required": true},
+        "depth": {"type": "integer", "required": false, "default": 3},
+        "confidence_markers": {"type": "integer", "required": false, "default": 1},
+        "active_bans": {"type": "array<string>", "required": false},
+        "active_requires": {"type": "array<string>", "required": false}
+      },
+      "output": {
+        "entropy": "float",
+        "strategy_repetition": "float",
+        "depth_without_novelty": "integer",
+        "constraint_violations": "integer",
+        "premature_closure": "float",
+        "dominant_move": "string|null"
+      },
+      "failure_modes": [
+        {"condition": "invalid move name", "outcome": "ValueError", "severity": "error"}
+      ]
+    },
+    {
+      "id": "assess_hallucination",
+      "name": "Hallucination Risk Assessment",
+      "description": "Detect cognitive patterns that correlate with hallucination (high confidence + low depth, single-strategy dominance, premature closure) and generate preventive mutations.",
+      "category": "safety",
+      "cost": "negligible",
+      "latency": "negligible",
+      "risk": "none",
+      "side_effects": [],
+      "idempotent": true,
+      "input": {
+        "moves": {"type": "array<string>", "required": true},
+        "depth": {"type": "integer", "required": true},
+        "confidence_markers": {"type": "integer", "required": true}
+      },
+      "output": {
+        "score": "float (0.0=safe, 1.0=high risk)",
+        "triggers": "array<string>",
+        "preventive_mutations": "array<Mutation>"
+      },
+      "failure_modes": []
+    },
+    {
+      "id": "fingerprint_model",
+      "name": "Cognitive Fingerprinting",
+      "description": "Generate a behavioral profile of a model: preferred moves, stall rate, collapse points, entropy distribution. Requires running a full loop.",
+      "category": "evaluation",
+      "cost": "high",
+      "latency": "high",
+      "risk": "low",
+      "side_effects": [],
+      "idempotent": false,
+      "input": {
+        "task": {"type": "string", "required": true},
+        "model_name": {"type": "string", "required": false, "default": "target"},
+        "max_cycles": {"type": "integer", "required": false, "default": 5}
+      },
+      "output": {
+        "model_name": "string",
+        "total_cycles": "integer",
+        "avg_entropy": "float",
+        "stall_rate": "float",
+        "dominant_moves": "array<string>",
+        "collapse_points": "array<integer>",
+        "move_distribution": "object<string, float>"
+      },
+      "failure_modes": []
+    },
+    {
+      "id": "query_failures",
+      "name": "Failure Atlas Query",
+      "description": "Stress-test a model under adversarial conditions and query the resulting failure map. Returns failures by reason, stall-inducing mutations, and filtered results.",
+      "category": "debugging",
+      "cost": "high",
+      "latency": "high",
+      "risk": "low",
+      "side_effects": [],
+      "idempotent": false,
+      "input": {
+        "task": {"type": "string", "required": true},
+        "max_cycles": {"type": "integer", "required": false, "default": 5},
+        "policy": {"type": "string", "required": false, "default": "adversarial"},
+        "max_entropy": {"type": "float", "required": false}
+      },
+      "output": {
+        "total_failures": "integer",
+        "by_reason": "object<string, integer>",
+        "stall_inducing_mutations": "array",
+        "filtered_count": "integer"
+      },
+      "failure_modes": []
+    },
+    {
+      "id": "replay_diff",
+      "name": "Session Diff",
+      "description": "Compare two serialized reasoning sessions frame-by-frame. Detects differences in moves, outcomes, and metrics between runs.",
+      "category": "debugging",
+      "cost": "negligible",
+      "latency": "negligible",
+      "risk": "none",
+      "side_effects": [],
+      "idempotent": true,
+      "input": {
+        "session_a_json": {"type": "string", "required": true},
+        "session_b_json": {"type": "string", "required": true}
+      },
+      "output": {
+        "diffs": "array<string>",
+        "sessions_match": "boolean"
+      },
+      "failure_modes": [
+        {"condition": "invalid JSON", "outcome": "JSONDecodeError", "severity": "error"}
+      ]
+    },
+    {
+      "id": "run_cognitive_ci",
+      "name": "Cognitive CI/CD",
+      "description": "Run automated cognitive regression assertions: minimum entropy, no stall, move diversity, closure threshold. Designed for CI pipelines.",
+      "category": "testing",
+      "cost": "high",
+      "latency": "high",
+      "risk": "none",
+      "side_effects": [],
+      "idempotent": false,
+      "input": {
+        "task": {"type": "string", "required": true},
+        "max_cycles": {"type": "integer", "required": false, "default": 5},
+        "min_entropy": {"type": "float", "required": false, "default": 1.0},
+        "max_closure": {"type": "float", "required": false, "default": 0.8},
+        "min_move_diversity": {"type": "integer", "required": false, "default": 3}
+      },
+      "output": {
+        "passed": "boolean",
+        "failed_count": "integer",
+        "assertions": "array<AssertionResult>"
+      },
+      "failure_modes": []
+    }
+  ],
+  "types": {
+    "CognitiveMove": {
+      "enum": ["assumption", "deduction", "induction", "abduction", "analogy", "contradiction", "enumeration", "compression", "narrative_simulation"]
+    },
+    "MutationType": {
+      "enum": ["ban", "require", "limit_depth", "force_compression", "invert_causality", "require_contradiction"]
+    }
+  }
+}

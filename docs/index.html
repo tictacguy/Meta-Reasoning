@@ -76,6 +76,29 @@
     .hero-badges { display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; margin-top: 2.5rem; }
     .hero-badges img { height: 20px; }
 
+    /* INTEGRATIONS */
+    .integrations {
+      max-width: 860px; margin: 0 auto; padding: 2.5rem 2.5rem 3.5rem;
+      text-align: center;
+    }
+    .integrations-label {
+      font-size: 0.72rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--subtle); margin-bottom: 1.25rem;
+    }
+    .integrations-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
+    }
+    .int-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 1.4rem 1.2rem; text-decoration: none; transition: border-color 0.15s, box-shadow 0.15s;
+      display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+    }
+    .int-card:hover { border-color: var(--brand-mid); box-shadow: 0 2px 12px rgba(0,94,168,0.08); text-decoration: none; }
+    .int-card-logo { height: 40px; width: 40px; display: flex; align-items: center; justify-content: center; }
+    .int-card-logo img { height: 40px; width: 40px; object-fit: contain; }
+    .int-card-name { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+    .int-card-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+
     /* LAYOUT */
     .section-divider { max-width: 1000px; margin: 0 auto; border: none; border-top: 1px solid var(--border); }
     section { max-width: 860px; margin: 0 auto; padding: 5rem 2.5rem; }
@@ -241,6 +264,7 @@
       section { padding: 3.5rem 1.25rem; }
       .demo { padding: 3.5rem 1.25rem; }
       .demo-grid { grid-template-columns: 1fr; }
+      .integrations-grid { grid-template-columns: 1fr; }
       .arch-grid, .taxonomy-grid, .metrics-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -268,9 +292,7 @@
 <div class="hero">
   <h1>Cognitive <em>Heteronomy</em><br>for Large Language Models</h1>
   <p class="lead">
-    Reasoning is not a property of the model — it is an emergent dynamic of external control.
-    Meta-Reasoning externalizes all meta-cognitive functions into a semantically blind
-    Cognitive Controller, treating the LLM as a substrate, not an agent.
+    Reasoning does not belong to the model. It emerges from external control. Meta-Reasoning moves all meta-cognition outside the LLM, using a semantically blind Cognitive Controller and treating the model as execution substrate, not an agent.
   </p>
   <div class="hero-actions">
     <a class="btn-primary" href="https://github.com/tictacguy/meta-reasoning">
@@ -289,9 +311,28 @@
   </div>
 </div>
 
-<hr class="section-divider">
+<div class="integrations">
+  <div class="integrations-label">Native Integrations</div>
+  <div class="integrations-grid">
+    <a class="int-card" href="https://github.com/tictacguy/Meta-Reasoning/tree/main/integrations/claude">
+      <div class="int-card-logo"><img src="static/claudecode-color.svg" alt="Claude Code"></div>
+      <div class="int-card-name">Claude Code</div>
+      <div class="int-card-desc">Native tool definitions with strict JSON schemas. Claude plans multi-step cognitive executions autonomously.</div>
+    </a>
+    <a class="int-card" href="https://github.com/tictacguy/Meta-Reasoning/tree/main/integrations/openclaw">
+      <div class="int-card-logo"><img src="static/openclaw-dark.svg" alt="OpenClaw"></div>
+      <div class="int-card-name">OpenClaw</div>
+      <div class="int-card-desc">Declarative plugin with capability discovery, cost/risk metadata, and autonomous chaining.</div>
+    </a>
+    <a class="int-card" href="https://github.com/tictacguy/Meta-Reasoning/tree/main/integrations/codex">
+      <div class="int-card-logo"><img src="static/codex.svg" alt="Codex"></div>
+      <div class="int-card-name">Codex</div>
+      <div class="int-card-desc">Typed Pydantic API. Codex generates correct calls by reading the type contracts.</div>
+    </a>
+  </div>
+</div>
 
-<!-- DEMO -->
+<hr class="section-divider">
 <div class="demo" id="demo">
   <div class="section-label">See it in action</div>
   <h2>Same prompt. Different cognitive dynamics.</h2>

@@ -1,0 +1,92 @@
+{
+  "tools": [
+    {
+      "name": "run_cognitive_loop",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "task": {"type": "string"},
+          "max_cycles": {"type": "integer", "default": 5, "minimum": 1, "maximum": 20},
+          "policy": {"type": "string", "enum": ["strict_diversity", "adversarial"]}
+        },
+        "required": ["task"]
+      }
+    },
+    {
+      "name": "analyze_metrics",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "moves": {"type": "array", "items": {"type": "string", "enum": ["assumption","deduction","induction","abduction","analogy","contradiction","enumeration","compression","narrative_simulation"]}},
+          "depth": {"type": "integer", "default": 3},
+          "confidence_markers": {"type": "integer", "default": 1},
+          "active_bans": {"type": "array", "items": {"type": "string"}},
+          "active_requires": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["moves"]
+      }
+    },
+    {
+      "name": "assess_hallucination",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "moves": {"type": "array", "items": {"type": "string"}},
+          "depth": {"type": "integer"},
+          "confidence_markers": {"type": "integer"}
+        },
+        "required": ["moves", "depth", "confidence_markers"]
+      }
+    },
+    {
+      "name": "fingerprint_model",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "task": {"type": "string"},
+          "model_name": {"type": "string", "default": "target"},
+          "max_cycles": {"type": "integer", "default": 5}
+        },
+        "required": ["task"]
+      }
+    },
+    {
+      "name": "query_failures",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "task": {"type": "string"},
+          "max_cycles": {"type": "integer", "default": 5},
+          "policy": {"type": "string", "enum": ["adversarial", "strict_diversity"], "default": "adversarial"},
+          "max_entropy": {"type": "number"}
+        },
+        "required": ["task"]
+      }
+    },
+    {
+      "name": "replay_diff",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "session_a_json": {"type": "string"},
+          "session_b_json": {"type": "string"}
+        },
+        "required": ["session_a_json", "session_b_json"]
+      }
+    },
+    {
+      "name": "run_cognitive_ci",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "task": {"type": "string"},
+          "max_cycles": {"type": "integer", "default": 5},
+          "min_entropy": {"type": "number", "default": 1.0},
+          "max_closure": {"type": "number", "default": 0.8},
+          "min_move_diversity": {"type": "integer", "default": 3}
+        },
+        "required": ["task"]
+      }
+    }
+  ]
+}

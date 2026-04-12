@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "meta-reasoning"
-version = "0.0.3"
+version = "0.0.4"
 description = "Reasoning is not a property of the model — it is an emergent dynamic of external control."
 readme = "README.md"
 license = {text = "AGPL-3.0"}
@@ -29,6 +29,9 @@ dev = ["pytest>=7.0", "mypy>=1.0", "ruff>=0.4"]
 [project.urls]
 Homepage = "https://github.com/tommasobredariol/meta-reasoning"
 Repository = "https://github.com/tommasobredariol/meta-reasoning"
+
+[tool.setuptools.packages.find]
+include = ["meta_reasoning*"]
 
 [tool.ruff]
 line-length = 100

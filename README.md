@@ -22,6 +22,14 @@ The model doesn't think. It executes. The thinking happens in the architecture a
 
 🌐 Meta-Reasoning Website: https://tictacguy.github.io/Meta-Reasoning/
 
+### 🔌 Native Integrations
+
+|  |  |  |
+|:---:|:---:|:---:|
+| 🟠 **Claude Code** | 🦞 **OpenClaw** | 🤖 **Codex** |
+| Native tool definitions with strict JSON schemas. Claude plans multi-step cognitive executions autonomously. | Declarative plugin with capability discovery, cost/risk metadata, and autonomous chaining. | Typed Pydantic API. Codex generates correct calls by reading the type contracts. |
+| [`integrations/claude/`](integrations/claude/) | [`integrations/openclaw/`](integrations/openclaw/) | [`integrations/codex/`](integrations/codex/) |
+
 ---
 
 ## Core Thesis
