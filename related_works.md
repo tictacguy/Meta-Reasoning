@@ -53,7 +53,7 @@ Work on agent frameworks (ReAct [8], Toolformer, planning–execution loops) emp
 
 ## 5. Our Departure
 
-The Meta-Reasoning SDK departs from the internalist assumption that reasoning strategy selection and regulation must occur within the language model. The key architectural differences:
+Meta-Reasoning departs from the internalist assumption that reasoning strategy selection and regulation must occur within the language model. The key architectural differences:
 
 **The model is a substrate, not an agent.** It does not select strategies, evaluate its own output, or decide when to stop. All meta-cognitive functions are externalized into a Cognitive Controller that is deliberately semantically blind — it observes the *form* of reasoning (entropy, repetition, stall, premature convergence), not its truth value.
 

@@ -166,14 +166,73 @@
 
     code { font-family: 'JetBrains Mono', monospace; background: var(--brand-light); color: var(--brand-dark); padding: 0.15rem 0.45rem; border-radius: 4px; font-size: 0.82em; }
 
+    /* DEMO COMPARISON */
+    .demo { max-width: 960px; margin: 0 auto; padding: 5rem 2.5rem; }
+    .demo .section-label, .demo h2 { text-align: center; }
+    .demo h2 { margin-bottom: 0.5rem; }
+    .demo-subtitle { text-align: center; color: var(--muted); font-size: 0.95rem; margin-bottom: 2.5rem; }
+    .demo-prompt { text-align: center; margin-bottom: 2rem; }
+    .demo-prompt span {
+      display: inline-block; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.6rem 1.2rem; color: var(--text);
+    }
+    .demo-prompt span::before { content: '> '; color: var(--brand); font-weight: 600; }
+    .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    .demo-col { border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #0D1117; }
+    .demo-col-header {
+      padding: 0.6rem 1rem; font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      display: flex; align-items: center; gap: 0.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .demo-col-header .dot { width: 7px; height: 7px; border-radius: 50%; }
+    .demo-col.standard .demo-col-header { background: #1C1917; color: #A8A29E; }
+    .demo-col.standard .dot { background: #A8A29E; }
+    .demo-col.governed .demo-col-header { background: #0C2D48; color: var(--brand-mid); }
+    .demo-col.governed .dot { background: var(--brand-mid); }
+    .demo-cycle {
+      padding: 0.7rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.04);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; line-height: 1.6;
+    }
+    .demo-cycle:last-child { border-bottom: none; }
+    .dc-label { color: #8B949E; }
+    .dc-response {
+      color: #C9D1D9; font-size: 0.8rem; line-height: 1.55;
+      margin: 0.35rem 0 0.45rem; padding: 0.5rem 0.65rem;
+      background: rgba(255,255,255,0.04); border-radius: 6px;
+      border-left: 2px solid rgba(255,255,255,0.1);
+      font-style: italic;
+    }
+    .demo-col.standard .dc-response { border-left-color: #A8A29E; }
+    .demo-col.governed .dc-response { border-left-color: var(--brand-mid); }
+    .dc-moves { color: #E6EDF3; }
+    .dc-metric { color: #8B949E; font-size: 0.7rem; }
+    .dc-metric b { font-weight: 500; }
+    .dc-metric .val-bad { color: #F97583; }
+    .dc-metric .val-ok { color: #F2CC60; }
+    .dc-metric .val-good { color: #56D364; }
+    .dc-mutation { color: #F78166; font-size: 0.72rem; margin-top: 0.2rem; }
+    .dc-mutation::before { content: '⚡ '; }
+    .dc-outcome { font-size: 0.72rem; margin-top: 0.15rem; }
+    .dc-outcome.stall { color: #F97583; }
+    .dc-outcome.ok { color: #56D364; }
+    .demo-verdict {
+      text-align: center; margin-top: 2rem; font-size: 0.9rem; color: var(--muted);
+    }
+    .demo-verdict strong { color: var(--text); }
+
     footer { text-align: center; padding: 3rem 2rem; color: var(--subtle); font-size: 0.82rem; border-top: 1px solid var(--border); }
     footer a { color: var(--muted); }
 
     @media (max-width: 680px) {
-      nav { padding: 0 1.25rem; }
-      .nav-links { display: none; }
+      nav { display: flex; justify-content: center; padding: 0 1.25rem; }
+      .nav-links, .nav-end { display: none; }
+      .nav-brand { justify-self: auto; }
       .hero { padding: 7rem 1.25rem 4rem; }
       section { padding: 3.5rem 1.25rem; }
+      .demo { padding: 3.5rem 1.25rem; }
+      .demo-grid { grid-template-columns: 1fr; }
       .arch-grid, .taxonomy-grid, .metrics-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -185,6 +244,7 @@
     <img src="static/logo_blue.svg" alt="Meta-Reasoning">
   </a>
   <div class="nav-links">
+    <a href="#demo">Demo</a>
     <a href="#architecture">Architecture</a>
     <a href="#pillars">Core Pillars</a>
     <a href="#related-work">Related Work</a>
@@ -200,7 +260,7 @@
   <h1>Cognitive <em>Heteronomy</em><br>for Large Language Models</h1>
   <p class="lead">
     Reasoning is not a property of the model — it is an emergent dynamic of external control.
-    The Meta-Reasoning SDK externalizes all meta-cognitive functions into a semantically blind
+    Meta-Reasoning externalizes all meta-cognitive functions into a semantically blind
     Cognitive Controller, treating the LLM as a substrate, not an agent.
   </p>
   <div class="hero-actions">
@@ -222,6 +282,77 @@
 
 <hr class="section-divider">
 
+<!-- DEMO -->
+<div class="demo" id="demo">
+  <div class="section-label">See it in action</div>
+  <h2>Same prompt. Different cognitive dynamics.</h2>
+  <p class="demo-subtitle">A standard LLM collapses into a single strategy. Meta-Reasoning forces exploration.</p>
+
+  <div class="demo-prompt">
+    <span>Is free will compatible with a deterministic universe?</span>
+  </div>
+
+  <div class="demo-grid">
+    <!-- STANDARD -->
+    <div class="demo-col standard">
+      <div class="demo-col-header"><div class="dot"></div> Standard LLM</div>
+      <div class="demo-cycle">
+        <div class="dc-label">Cycle 1</div>
+        <div class="dc-response">&ldquo;If every event is caused by prior events, then our choices are predetermined. Therefore free will is an illusion.&rdquo;</div>
+        <div class="dc-moves">deduction → deduction → deduction</div>
+        <div class="dc-metric">entropy <b class="val-bad">0.00</b> · closure <b class="val-bad">0.85</b></div>
+      </div>
+      <div class="demo-cycle">
+        <div class="dc-label">Cycle 2</div>
+        <div class="dc-response">&ldquo;Since determinism implies causation of all events, free will cannot exist in a deterministic framework.&rdquo;</div>
+        <div class="dc-moves">deduction → deduction → deduction</div>
+        <div class="dc-metric">entropy <b class="val-bad">0.00</b> · repetition <b class="val-bad">1.00</b></div>
+        <div class="dc-outcome stall">✗ cognitive stall — same argument rephrased</div>
+      </div>
+      <div class="demo-cycle">
+        <div class="dc-label">Cycle 3</div>
+        <div class="dc-response">&ldquo;Assuming determinism is true, every decision follows from prior causes. Free will is therefore incompatible.&rdquo;</div>
+        <div class="dc-moves">deduction → deduction → assumption</div>
+        <div class="dc-metric">entropy <b class="val-bad">0.92</b> · closure <b class="val-bad">0.82</b></div>
+        <div class="dc-outcome stall">✗ premature convergence — no new territory explored</div>
+      </div>
+    </div>
+
+    <!-- GOVERNED -->
+    <div class="demo-col governed">
+      <div class="demo-col-header"><div class="dot"></div> With Meta-Reasoning</div>
+      <div class="demo-cycle">
+        <div class="dc-label">Cycle 1</div>
+        <div class="dc-response">&ldquo;Determinism implies causation, but compatibilists argue free will means acting from one's own desires — not escaping causation.&rdquo;</div>
+        <div class="dc-moves">assumption → deduction → analogy → contradiction</div>
+        <div class="dc-metric">entropy <b class="val-good">2.00</b> · closure <b class="val-ok">0.57</b></div>
+        <div class="dc-mutation">BAN deduction · REQUIRE contradiction</div>
+      </div>
+      <div class="demo-cycle">
+        <div class="dc-label">Cycle 2</div>
+        <div class="dc-response">&ldquo;A thermostat 'chooses' a temperature within fixed rules. Perhaps free will is like that — agency within constraints, not despite them.&rdquo;</div>
+        <div class="dc-moves">abduction → analogy → compression</div>
+        <div class="dc-metric">entropy <b class="val-good">1.58</b> · repetition <b class="val-good">0.00</b></div>
+        <div class="dc-mutation">COMPRESS max:2 · INVERT causality</div>
+      </div>
+      <div class="demo-cycle">
+        <div class="dc-label">Cycle 3</div>
+        <div class="dc-response">&ldquo;Imagine a novelist who writes the ending first: the characters feel free, but the plot was fixed. The contradiction is the insight — freedom may be a narrative we impose on deterministic processes.&rdquo;</div>
+        <div class="dc-moves">narrative_simulation → contradiction → induction</div>
+        <div class="dc-metric">entropy <b class="val-good">1.58</b> · novelty <b class="val-good">3 new moves</b></div>
+        <div class="dc-outcome ok">✓ 3 distinct trajectories explored — logged to ledger</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="demo-verdict">
+    The standard LLM repeats its dominant pattern until it stalls.<br>
+    <strong>Meta-Reasoning bans that pattern and forces the model into unexplored cognitive space.</strong>
+  </p>
+</div>
+
+<hr class="section-divider">
+
 <!-- ARCHITECTURE -->
 <section id="architecture">
   <div class="section-label">Architecture</div>
@@ -235,7 +366,7 @@
   </p>
 
   <div class="arch-image">
-    <img src="static/architecture.png" alt="Architecture diagram of the Meta-Reasoning SDK">
+    <img src="static/architecture.png" alt="Architecture diagram of Meta-Reasoning">
     <div class="arch-image-caption">Figure 1 — The Cognitive Engine loop: observe → mutate → record, with no semantic participation from the controller.</div>
   </div>
 
@@ -278,7 +409,7 @@
   <div class="section-label">Core Pillars</div>
   <h2>Five principles that define<br>the departure from internalism</h2>
   <p class="body-p">
-    The Meta-Reasoning SDK is built on five interconnected design decisions, each one a
+    Meta-Reasoning is built on five interconnected design decisions, each one a
     deliberate break from the assumption that cognition can be regulated by the same system
     that produces it.
   </p>
