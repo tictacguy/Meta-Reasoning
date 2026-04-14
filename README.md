@@ -229,6 +229,26 @@ report = ci.run("Your task", [
 assert report.passed  # Fails CI if cognitive behavior regresses
 ```
 
+### 10. Reasoning Runtime
+A first-class runtime that treats reasoning as a computational process — not text. Explicit cognitive states (INITIAL → ANALYSIS → HYPOTHESIS → VALIDATION → REFLECTION → FINAL), typed transitions driven by metrics, budget management, and deterministic forking. The model does not choose to reflect. The runtime forces it.
+
+```python
+from meta_reasoning import ReasoningRuntime, ReasoningBudget
+
+rt = ReasoningRuntime(
+    backend=my_backend,
+    budget=ReasoningBudget(max_cycles=8, max_branches=4),
+)
+result = rt.run("Your task")
+
+print(result.summary())
+# Runtime: Your task
+#   Final state:    final
+#   States visited: initial → analysis → hypothesis → validation → reflection → final
+#   Cycles:         6
+#   Budget: 6/8 cycles, 0/4 branches
+```
+
 ## Installation
 
 ```bash
@@ -293,6 +313,7 @@ meta_reasoning/
 ├── metrics.py         # Semantically-blind cognitive metrics
 ├── mutations.py       # Mutation operator generation
 ├── engine.py          # The governed cognitive loop
+├── runtime.py         # Reasoning Runtime (state machine + budget + forking)
 ├── debugger.py        # Reasoning Debugger
 ├── policies.py        # Reasoning Policies as code
 ├── benchmark.py       # Benchmarking & Cognitive Fingerprinting

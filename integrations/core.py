@@ -34,6 +34,9 @@ from meta_reasoning import (
     assert_max_stall_rate,
     strict_diversity_policy,
     adversarial_policy,
+    ReasoningRuntime,
+    ReasoningBudget,
+    CognitiveState,
 )
 from meta_reasoning.substrate import LLMBackend
 
@@ -298,6 +301,50 @@ def tool_run_ci(
 
 
 # ---------------------------------------------------------------------------
+# Tool 8: run_reasoning_runtime
+# ---------------------------------------------------------------------------
+
+def tool_run_runtime(
+    task: str,
+    max_cycles: int = 8,
+    max_branches: int = 4,
+    max_depth: int = 10,
+    max_tokens: int = 50000,
+    policy: str | None = None,
+    backend: LLMBackend | None = None,
+) -> dict[str, Any]:
+    """Execute the Reasoning Runtime — a full state-machine governed process."""
+    _backend = backend or _MockBackend()
+    budget = ReasoningBudget(
+        max_cycles=max_cycles, max_branches=max_branches,
+        max_depth=max_depth, max_tokens=max_tokens,
+    )
+    policy_obj = None
+    if policy == "strict_diversity":
+        policy_obj = strict_diversity_policy()
+    elif policy == "adversarial":
+        policy_obj = adversarial_policy()
+
+    rt = ReasoningRuntime(backend=_backend, budget=budget, policy=policy_obj)
+    result = rt.run(task)
+
+    return {
+        "task": task,
+        "final_state": result.final_state.value,
+        "succeeded": result.succeeded,
+        "states_visited": [s.value for s in result.states_visited],
+        "total_cycles": len(result.cycles),
+        "cycles": result.cycles,
+        "failures": [
+            {"type": f.type.value, "state": f.state.value, "message": f.message, "cycle": f.cycle}
+            for f in result.failures
+        ],
+        "budget": result.budget.remaining,
+        "budget_summary": result.budget.summary(),
+    }
+
+
+# ---------------------------------------------------------------------------
 # Enumeration: all available tools
 # ---------------------------------------------------------------------------
 
@@ -309,4 +356,5 @@ TOOLS = {
     "query_failures": tool_query_failures,
     "replay_diff": tool_replay_diff,
     "run_cognitive_ci": tool_run_ci,
+    "run_runtime": tool_run_runtime,
 }

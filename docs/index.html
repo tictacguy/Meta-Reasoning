@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Meta-Reasoning</title>
+  <title>Meta-Reasoning — Your LLM doesn't think. We make sure of it.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -290,9 +290,9 @@
 
 <!-- HERO -->
 <div class="hero">
-  <h1>Cognitive <em>Heteronomy</em><br>for Large Language Models</h1>
+  <h1>Your LLM doesn't <em>think</em>.<br>We make sure of it.</h1>
   <p class="lead">
-    Reasoning does not belong to the model. It emerges from external control. Meta-Reasoning moves all meta-cognition outside the LLM, using a semantically blind Cognitive Controller and treating the model as execution substrate, not an agent.
+    LLMs don't reason. They replay patterns. Meta-Reasoning takes control away from the model and gives it to you. An external controller observes how the model reasons, bans its dominant strategies, forces it into unexplored territory, and records every failure. The model executes. You govern.
   </p>
   <div class="hero-actions">
     <a class="btn-primary" href="https://github.com/tictacguy/meta-reasoning">
@@ -406,13 +406,9 @@
 <!-- ARCHITECTURE -->
 <section id="architecture">
   <div class="section-label">Architecture</div>
-  <h2>Three levels of strict separation<br>between generation and control</h2>
+  <h2>Three levels. One rule:<br>the model decides nothing.</h2>
   <p class="body-p">
-    The SDK is built on an explicit ontological separation. The LLM is deliberately stateless and
-    cognitively passive: it receives formal instructions, produces structured output, and never
-    makes decisions about goals, strategies, or success criteria. Everything conventionally
-    called meta-reasoning is moved outside, into an autonomous component that governs the
-    dynamics of thought without generating language.
+    Every other framework lets the LLM choose its own reasoning strategy. Meta-Reasoning doesn't. The model is stateless and cognitively passive. It receives instructions, produces structured output, and never decides goals, strategies, or when to stop. All of that is controlled from outside.
   </p>
 
   <div class="arch-image">
@@ -457,18 +453,16 @@
 <!-- PILLARS -->
 <section id="pillars">
   <div class="section-label">Core Pillars</div>
-  <h2>Five principles that define<br>the departure from internalism</h2>
+  <h2>Five rules that break<br>every assumption you have about LLM reasoning</h2>
   <p class="body-p">
-    Meta-Reasoning is built on five interconnected design decisions, each one a
-    deliberate break from the assumption that cognition can be regulated by the same system
-    that produces it.
+    Meta-Reasoning is built on five design decisions. Each one is a deliberate rejection of the idea that a model can regulate its own cognition.
   </p>
 
   <!-- P1 -->
   <div class="pillar">
     <div class="pillar-label">Pillar 1</div>
-    <h3>Making reasoning observable</h3>
-    <p>As long as reasoning is only text, it cannot be governed. The SDK imposes a structural output protocol: every LLM generation must include a formal trace of the cognitive operations used. This is not introspection — it is instrumentation.</p>
+    <h3>You can't govern what you can't see</h3>
+    <p>As long as reasoning is just text, you can't control it. Meta-Reasoning forces every LLM output to include a formal trace of what cognitive operations were used. Not introspection — instrumentation. If the model cheats the trace, the controller punishes it.</p>
   </div>
 
   <div class="code-block">
@@ -503,8 +497,8 @@
   <!-- P2 -->
   <div class="pillar">
     <div class="pillar-label">Pillar 2</div>
-    <h3>The controller is semantically blind</h3>
-    <p>This is the move that no prior approach makes. The Cognitive Controller does not evaluate whether the answer is correct. It evaluates form, trajectory, redundancy, stall, and early convergence — like a conductor who doesn't play the instruments but governs the dynamics of the orchestra.</p>
+    <h3>The controller doesn't understand your answer. That's the point.</h3>
+    <p>The Cognitive Controller never evaluates whether the answer is correct. It doesn't care about truth. It measures form: entropy, repetition, stall, premature convergence. Like a conductor who doesn't play the instruments but controls the dynamics of the orchestra.</p>
   </div>
 
   <div class="metrics-grid">
@@ -539,8 +533,8 @@
   <!-- P3 -->
   <div class="pillar">
     <div class="pillar-label">Pillar 3</div>
-    <h3>Forced mutation of reasoning</h3>
-    <p>When the controller detects stall or dominance, it intervenes with formal operators. It does not ask the model to "think better" — it bans moves, mandates alternatives, compresses conceptual space, forces inversions. The model must improvise because it has no other option.</p>
+    <h3>The model doesn't "think better". It gets banned.</h3>
+    <p>When the controller detects stall or dominance, it doesn't ask the model to try harder. It bans moves, mandates alternatives, compresses conceptual space, forces inversions. The model must improvise because it literally cannot do anything else.</p>
   </div>
 
   <ul class="operator-list">
@@ -601,17 +595,17 @@
   <!-- P4 -->
   <div class="pillar">
     <div class="pillar-label">Pillar 4</div>
-    <h3>Improvisation &ne; freedom</h3>
-    <p>The counterintuitive core of the SDK. Improvisation does not emerge from expanding the model's degrees of freedom — it emerges from radically reducing them. Each cycle decreases available moves, increases pressure, and narrows the cognitive space.</p>
-    <p>The analogy is jazz: the musician does not play everything. They play <em>despite</em> the constraints — a fixed harmonic structure, a time signature, a banned chord. The SDK operationalizes this as <strong>anti-prompting</strong>: instead of specifying what to do, it specifies what is forbidden. Prohibitions destroy memorized patterns, force novel trajectories, and expose the model's internal biases in the process.</p>
+    <h3>Less freedom = more creativity</h3>
+    <p>Counterintuitive but fundamental. Improvisation doesn't come from giving the model more room — it comes from taking room away. Each cycle reduces available moves, increases pressure, narrows the space. Like jazz: you play despite the constraints, not without them.</p>
+    <p>Meta-Reasoning operationalizes this as <strong>anti-prompting</strong>: instead of telling the model what to do, you tell it what's forbidden. Prohibitions destroy memorized patterns, force novel trajectories, and expose the model's internal biases.</p>
   </div>
 
   <!-- P5 -->
   <div class="pillar">
     <div class="pillar-label">Pillar 5</div>
-    <h3>Failure is a first-class output</h3>
-    <p>A total break from conventional system design. The SDK does not optimize for correct answers in the minimum number of steps. It treats collapsed trajectories, contradictions, and constraint violations as informative events of the highest order.</p>
-    <p>Every failure is logged in the Epistemic Ledger as a negative cognitive map — a record of which strategies were tried, which mutations produced stall, which combinations yielded unexpected behavior. The system learns not what to think, but which mental spaces to avoid or explore further. The controller can even deliberately make a task harder: <em>"This problem space is too easy. Make it impossible."</em> Failure is not a signal to retry — it is the result.</p>
+    <h3>Failure is the product, not the bug</h3>
+    <p>Meta-Reasoning does not optimize for correct answers. It treats collapsed trajectories, contradictions, and constraint violations as the most informative events possible.</p>
+    <p>Every failure is logged in the Epistemic Ledger as a negative cognitive map. The system learns not what to think, but which mental spaces to avoid. The controller can even deliberately make a task harder: <em>"This is too easy. Make it impossible."</em></p>
   </div>
 </section>
 
@@ -620,7 +614,7 @@
 <!-- FEATURES -->
 <section id="features">
   <div class="section-label">What you can do</div>
-  <h2>Everything you get<br>with Meta-Reasoning</h2>
+  <h2>Everything Meta-Reasoning gives you</h2>
 
   <!-- F1 -->
   <div class="feat-item">
@@ -792,6 +786,33 @@ print(report.summary())
 <span class="tok-str">#   ✓ no_total_stall: outcome=max_cycles_reached</span>
 <span class="tok-str">#   ✓ move_diversity>=3: unique_moves=7</span></pre></div>
   </div>
+  <hr class="feat-sep">
+
+  <!-- F10 -->
+  <div class="feat-item">
+    <div class="feat-item-header"><span class="feat-num">10</span><h3>Reasoning Runtime</h3></div>
+    <p>Reasoning is not text. It's a computational process. The Runtime treats it like one: explicit states (INITIAL → ANALYSIS → HYPOTHESIS → VALIDATION → REFLECTION → FINAL), typed transitions driven by metrics, budget management (tokens, branches, depth), and deterministic forking. The model does not choose to reflect. The runtime forces it.</p>
+    <div class="code-block"><div class="code-block-header"><span>runtime.py</span></div><pre><span class="tok-key">from</span> meta_reasoning <span class="tok-key">import</span> ReasoningRuntime, ReasoningBudget
+
+rt = ReasoningRuntime(
+    backend=my_backend,
+    budget=ReasoningBudget(max_cycles=<span class="tok-num">8</span>, max_branches=<span class="tok-num">4</span>),
+)
+result = rt.run(<span class="tok-str">"Your task"</span>)
+
+print(result.summary())
+<span class="tok-str"># Runtime: Your task</span>
+<span class="tok-str">#   Final state:    final</span>
+<span class="tok-str">#   States visited: initial → analysis → hypothesis → validation → reflection → final</span>
+<span class="tok-str">#   Cycles:         6</span>
+<span class="tok-str">#   Budget: 6/8 cycles, 0/4 branches</span>
+
+<span class="tok-str"># Fork: explore two branches from the same cognitive state</span>
+forks = rt.fork(<span class="tok-str">"Your task"</span>, [
+    [Mutation(type=MutationType.BAN, target=CognitiveMove.DEDUCTION)],
+    [Mutation(type=MutationType.REQUIRE, target=CognitiveMove.NARRATIVE_SIMULATION)],
+])</pre></div>
+  </div>
 </section>
 
 <hr class="section-divider">
@@ -819,7 +840,7 @@ print(report.summary())
           <th>MRP [5]</th>
           <th>Reflexion / Self-Refine</th>
           <th>Agent Loops</th>
-          <th>Meta-Reasoning SDK</th>
+          <th>Meta-Reasoning</th>
         </tr>
       </thead>
       <tbody>

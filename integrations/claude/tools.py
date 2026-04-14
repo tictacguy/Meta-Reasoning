@@ -26,6 +26,7 @@ from core import (
     tool_query_failures,
     tool_replay_diff,
     tool_run_ci,
+    tool_run_runtime,
 )
 
 
@@ -255,10 +256,30 @@ CLAUDE_TOOLS: list[dict[str, Any]] = [
     }
 ]
 
-
-# ---------------------------------------------------------------------------
-# Execution dispatcher
-# ---------------------------------------------------------------------------
+CLAUDE_TOOLS.append({
+    "name": "run_runtime",
+    "description": (
+        "Execute the Reasoning Runtime — a full state-machine governed reasoning process. "
+        "Unlike run_cognitive_loop (which is a flat cycle), the runtime enforces explicit "
+        "cognitive states (INITIAL → ANALYSIS → HYPOTHESIS → VALIDATION → REFLECTION → FINAL) "
+        "with typed transitions driven by metrics, not text. Supports budget management "
+        "(token/branch/depth limits), forking (deterministic cognitive branching), and "
+        "typed failures. The model does not choose to reflect — the runtime forces it. "
+        "Use this for complex tasks that require structured multi-phase reasoning."
+    ),
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "task": {"type": "string", "description": "The reasoning task."},
+            "max_cycles": {"type": "integer", "default": 8, "minimum": 1, "maximum": 20},
+            "max_branches": {"type": "integer", "default": 4, "minimum": 0, "maximum": 10, "description": "Maximum cognitive forks allowed."},
+            "max_depth": {"type": "integer", "default": 10, "minimum": 1},
+            "max_tokens": {"type": "integer", "default": 50000, "minimum": 1000},
+            "policy": {"type": "string", "enum": ["strict_diversity", "adversarial"]}
+        },
+        "required": ["task"]
+    }
+})
 
 _DISPATCH = {
     "run_cognitive_loop": tool_run_cognitive_loop,
@@ -268,6 +289,7 @@ _DISPATCH = {
     "query_failures": tool_query_failures,
     "replay_diff": tool_replay_diff,
     "run_cognitive_ci": tool_run_ci,
+    "run_runtime": tool_run_runtime,
 }
 
 

@@ -1,6 +1,6 @@
 {
   "plugin": "meta-reasoning",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "Cognitive heteronomy for LLMs. External governance of reasoning dynamics through observation, mutation, and structural memory.",
   "capabilities": [
     {
@@ -177,6 +177,41 @@
         "assertions": "array<AssertionResult>"
       },
       "failure_modes": []
+    },
+    {
+      "id": "run_runtime",
+      "name": "Reasoning Runtime",
+      "description": "Execute a full state-machine governed reasoning process. Enforces explicit cognitive states (INITIAL → ANALYSIS → HYPOTHESIS → VALIDATION → REFLECTION → FINAL) with typed transitions driven by metrics. Supports budget management, forking, and typed failures. The model does not choose to reflect — the runtime forces it.",
+      "category": "reasoning",
+      "cost": "high",
+      "latency": "high",
+      "risk": "low",
+      "side_effects": ["creates_ledger_entries", "consumes_budget"],
+      "idempotent": false,
+      "input": {
+        "task": {"type": "string", "required": true},
+        "max_cycles": {"type": "integer", "required": false, "default": 8},
+        "max_branches": {"type": "integer", "required": false, "default": 4},
+        "max_depth": {"type": "integer", "required": false, "default": 10},
+        "max_tokens": {"type": "integer", "required": false, "default": 50000},
+        "policy": {"type": "string", "required": false, "enum": ["strict_diversity", "adversarial"]}
+      },
+      "output": {
+        "task": "string",
+        "final_state": "CognitiveState",
+        "succeeded": "boolean",
+        "states_visited": "array<CognitiveState>",
+        "total_cycles": "integer",
+        "cycles": "array<CycleResult>",
+        "failures": "array<RuntimeFailure>",
+        "budget": "object",
+        "budget_summary": "string"
+      },
+      "failure_modes": [
+        {"condition": "budget exhausted", "outcome": "budget_exhausted", "severity": "info"},
+        {"condition": "invalid state transition", "outcome": "failed", "severity": "error"},
+        {"condition": "constraint violations exceed threshold", "outcome": "failed", "severity": "warning"}
+      ]
     }
   ],
   "types": {

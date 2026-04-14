@@ -56,6 +56,20 @@ from .ci import (
     assert_min_move_diversity,
 )
 
+# Feature 10: Reasoning Runtime
+from .runtime import (
+    ReasoningRuntime,
+    RuntimeResult,
+    RuntimeFailure,
+    CognitiveState,
+    FailureType,
+    ReasoningBudget,
+    StateSnapshot,
+    ForkResult,
+    DEFAULT_TRANSITIONS,
+    default_transition_policy,
+)
+
 __all__ = [
     # Core
     "CognitiveController",
@@ -110,4 +124,15 @@ __all__ = [
     "assert_max_closure",
     "assert_no_total_stall",
     "assert_min_move_diversity",
+    # Feature 10: Runtime
+    "ReasoningRuntime",
+    "RuntimeResult",
+    "RuntimeFailure",
+    "CognitiveState",
+    "FailureType",
+    "ReasoningBudget",
+    "StateSnapshot",
+    "ForkResult",
+    "DEFAULT_TRANSITIONS",
+    "default_transition_policy",
 ]

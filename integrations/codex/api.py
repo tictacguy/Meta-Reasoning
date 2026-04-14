@@ -25,6 +25,7 @@ from core import (
     tool_query_failures,
     tool_replay_diff,
     tool_run_ci,
+    tool_run_runtime,
 )
 
 from pydantic import BaseModel, Field
@@ -85,6 +86,16 @@ class RunCIInput(BaseModel):
     min_entropy: float = Field(default=1.0, ge=0, description="Minimum acceptable entropy.")
     max_closure: float = Field(default=0.8, ge=0, le=1, description="Maximum acceptable premature closure.")
     min_move_diversity: int = Field(default=3, ge=1, description="Minimum unique move types.")
+
+
+class RunRuntimeInput(BaseModel):
+    """Input for the Reasoning Runtime."""
+    task: str = Field(description="The reasoning task.")
+    max_cycles: int = Field(default=8, ge=1, le=20)
+    max_branches: int = Field(default=4, ge=0, le=10, description="Maximum cognitive forks.")
+    max_depth: int = Field(default=10, ge=1)
+    max_tokens: int = Field(default=50000, ge=1000)
+    policy: str | None = Field(default=None, description="'strict_diversity' or 'adversarial'.")
 
 
 # ---------------------------------------------------------------------------
@@ -167,6 +178,25 @@ class CIAssertionResult(BaseModel):
     message: str
 
 
+class RuntimeFailureOutput(BaseModel):
+    type: str
+    state: str
+    message: str
+    cycle: int
+
+
+class RuntimeResultOutput(BaseModel):
+    task: str
+    final_state: str
+    succeeded: bool
+    states_visited: list[str]
+    total_cycles: int
+    cycles: list[dict[str, Any]]
+    failures: list[RuntimeFailureOutput]
+    budget: dict[str, int]
+    budget_summary: str
+
+
 class CIResult(BaseModel):
     passed: bool
     failed_count: int
@@ -214,6 +244,14 @@ class MetaReasoningAPI:
         """Diff two serialized reasoning sessions."""
         raw = tool_replay_diff(session_a_json=input.session_a_json, session_b_json=input.session_b_json)
         return ReplayDiffResult(**raw)
+
+    def run_runtime(self, input: RunRuntimeInput) -> RuntimeResultOutput:
+        """Execute the Reasoning Runtime — state-machine governed reasoning."""
+        raw = tool_run_runtime(
+            task=input.task, max_cycles=input.max_cycles, max_branches=input.max_branches,
+            max_depth=input.max_depth, max_tokens=input.max_tokens, policy=input.policy,
+        )
+        return RuntimeResultOutput(**raw)
 
     def run_cognitive_ci(self, input: RunCIInput) -> CIResult:
         """Run cognitive CI assertions."""
