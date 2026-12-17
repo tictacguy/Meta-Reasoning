@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 import threading
@@ -75,22 +76,30 @@ def _backend(cfg: dict, items: list[Item], run: int, method: str):
     raise ValueError(b["type"])
 
 
-def _wait_for_ac_power() -> None:
-    """Pause while the Mac runs on battery (macOS only; elsewhere this is a no-op)."""
-    warned = False
-    while True:
-        try:
-            out = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True).stdout
-        except FileNotFoundError:
-            return
-        if "Battery Power" not in out:
-            if warned:
-                print(f"  {time.strftime('%H:%M')} back on AC power, resuming", file=sys.stderr, flush=True)
-            return
-        if not warned:
-            print(f"  {time.strftime('%H:%M')} on battery, pausing", file=sys.stderr, flush=True)
-            warned = True
+MIN_FREE_DISK_GB = 3.0
+
+
+def _pause_reason() -> str | None:
+    """Why the run should not start a new job right now, or None if it can."""
+    if shutil.disk_usage(ROOT).free / 1024**3 < MIN_FREE_DISK_GB:
+        return f"less than {MIN_FREE_DISK_GB:.0f} GB free on disk"
+    try:
+        out = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True).stdout
+    except FileNotFoundError:  # not macOS
+        return None
+    return "on battery" if "Battery Power" in out else None
+
+
+def _wait_until_safe() -> None:
+    """Pause while the Mac runs on battery or the disk is nearly full."""
+    paused = False
+    while (reason := _pause_reason()) is not None:
+        if not paused:
+            print(f"  {time.strftime('%H:%M')} {reason}, pausing", file=sys.stderr, flush=True)
+            paused = True
         time.sleep(60)
+    if paused:
+        print(f"  {time.strftime('%H:%M')} conditions ok again, resuming", file=sys.stderr, flush=True)
 
 
 def execute(cfg: dict, out_dir: Path) -> None:
@@ -116,7 +125,7 @@ def execute(cfg: dict, out_dir: Path) -> None:
     t0, calls0 = time.time(), 0
 
     def job(m, it, b, k):
-        _wait_for_ac_power()
+        _wait_until_safe()
         return run_method(m, it, b, k)
 
     with ThreadPoolExecutor(max_workers=cfg.get("workers", 2)) as pool, samples_path.open("a") as f:
