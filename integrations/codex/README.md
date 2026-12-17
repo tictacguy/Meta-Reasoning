@@ -54,7 +54,7 @@ All inputs are validated at construction time via Pydantic:
 ```python
 from integrations.codex.api import RunCognitiveLoopInput
 
-# This raises ValidationError immediately — never reaches the API
+# This raises ValidationError immediately and never reaches the API
 RunCognitiveLoopInput(task="", max_cycles=100)  # max_cycles must be <= 20
 ```
 
@@ -72,9 +72,9 @@ result.cycles[0].moves  # list[str]
 
 Three layers of error handling:
 
-1. **Pydantic validation** — catches bad inputs before execution
-2. **ValueError** — catches invalid enum values (e.g., unknown move names)
-3. **Structured error responses** — all errors are machine-readable
+1. **Pydantic validation** catches bad inputs before execution
+2. **ValueError** catches invalid enum values (e.g., unknown move names)
+3. **Structured error responses**: all errors are machine-readable
 
 ```python
 try:

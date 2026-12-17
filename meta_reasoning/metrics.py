@@ -1,5 +1,5 @@
 """
-Cognitive Metrics — the semantically-blind observation layer.
+Cognitive Metrics: the semantically-blind observation layer.
 
 These metrics do NOT measure accuracy, correctness, or truth.
 They measure form, trajectory, redundancy, stall, and premature convergence.

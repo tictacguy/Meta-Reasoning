@@ -2,7 +2,7 @@
 Example: governed cognitive loop with a mock LLM backend.
 
 Run with: python -m examples.mock_example
-No API key needed — demonstrates the full architecture.
+No API key needed. Demonstrates the full architecture.
 """
 
 import json
@@ -63,7 +63,7 @@ def main() -> None:
     result = engine.run("Explain why consciousness cannot be reduced to computation.")
 
     print("=" * 60)
-    print("META-REASONING — Governed Cognitive Loop")
+    print("META-REASONING: Governed Cognitive Loop")
     print("=" * 60)
 
     for cr in result.cycles:

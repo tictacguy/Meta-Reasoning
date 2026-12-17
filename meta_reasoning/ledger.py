@@ -1,5 +1,5 @@
 """
-Epistemic Ledger (Level 3) — structural memory.
+Epistemic Ledger (Level 3): structural memory.
 
 Not "memory" in the RAG sense. This is:
 - a trace of cognitive transformations
@@ -115,7 +115,7 @@ class EpistemicLedger:
         return [tuple(e.trace.moves) for e in self._entries]
 
     # -----------------------------------------------------------------------
-    # Feature 5: Failure Atlas — map, visualize, query failures
+    # Feature 5: Failure Atlas: map, visualize, query failures
     # -----------------------------------------------------------------------
 
     def failure_atlas(self) -> FailureAtlas:

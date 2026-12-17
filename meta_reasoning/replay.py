@@ -2,7 +2,7 @@
 Deterministic Reasoning Replay.
 
 Same task + same controller + same seed = reproducible reasoning.
-Sessions can be saved, replayed, and compared — making the system
+Sessions can be saved, replayed, and compared, which makes the system
 scientific, enterprise-ready, and testable in CI.
 """
 

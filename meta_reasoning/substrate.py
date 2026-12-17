@@ -1,5 +1,5 @@
 """
-Generative Substrate (Level 1) — the LLM interface.
+Generative Substrate (Level 1): the LLM interface.
 
 The model is stateless by design. It does not decide objectives, strategies,
 or validity. It is a linguistic machine, not a mind.

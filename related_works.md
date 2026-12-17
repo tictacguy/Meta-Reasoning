@@ -2,7 +2,7 @@
 
 ## Overview
 
-Recent years have seen a rapid proliferation of techniques aimed at improving LLM reasoning without retraining — primarily through prompting, orchestration, and agent-style control loops. Despite their differences, these methods share a common assumption: **the language model remains the primary cognitive subject**, responsible both for generating content and for determining how to reason.
+Recent years have seen a rapid proliferation of techniques aimed at improving LLM reasoning without retraining, mostly through prompting, orchestration, and agent-style control loops. Despite their differences, these methods share a common assumption: **the language model remains the primary cognitive subject**, responsible both for generating content and for determining how to reason.
 
 This document maps the landscape and clarifies where Meta Reasoning departs from it.
 
@@ -12,22 +12,22 @@ This document maps the landscape and clarifies where Meta Reasoning departs from
 
 Chain-of-Thought (CoT) prompting [1] introduced the idea that eliciting intermediate reasoning steps could significantly improve performance on complex tasks. Subsequent work explored branching, voting, and graph-based reasoning:
 
-- **Self-Consistency** [2] — samples multiple CoT paths and selects the most frequent answer via majority voting.
-- **Tree-of-Thoughts (ToT)** [3] — structures reasoning as a tree with explicit branching and backtracking, evaluated by the model itself.
-- **Graph-of-Thoughts (GoT)** [4] — generalizes ToT to arbitrary graph structures, allowing merging and refinement of reasoning paths.
+- **Self-Consistency** [2] samples multiple CoT paths and selects the most frequent answer via majority voting.
+- **Tree-of-Thoughts (ToT)** [3] structures reasoning as a tree with explicit branching and backtracking, evaluated by the model itself.
+- **Graph-of-Thoughts (GoT)** [4] generalizes ToT to arbitrary graph structures, allowing merging and refinement of reasoning paths.
 
 All of these operate within the same paradigm: the model generates, evaluates, and selects its own reasoning trajectories. The "structure" is topological (tree, graph) but the cognitive control remains internal.
 
 ## 2. Meta-Reasoning Prompting
 
-Meta-Reasoning Prompting (MRP) [5] frames reasoning as a two-stage process: the model first selects an appropriate reasoning strategy based on task cues, then applies it. While effective across benchmarks, MRP remains firmly **internalist** — strategy selection, application, and evaluation are all carried out by the same model using the same statistical machinery. The "meta" component is an additional layer of prompting, not a separation of cognitive roles.
+Meta-Reasoning Prompting (MRP) [5] frames reasoning as a two-stage process: the model first selects an appropriate reasoning strategy based on task cues, then applies it. While effective across benchmarks, MRP remains firmly **internalist**: strategy selection, application, and evaluation are all carried out by the same model using the same statistical machinery. The "meta" component is an additional layer of prompting, not a separation of cognitive roles.
 
 ## 3. Self-Evaluation and Critic Loops
 
 A family of approaches attempts to introduce higher-order control through recursive self-evaluation:
 
-- **Reflexion** [6] — the model reflects on its own failures and generates verbal reinforcement signals to improve subsequent attempts.
-- **Self-Refine** [7] — iteratively generates, critiques, and refines its own output.
+- **Reflexion** [6]: the model reflects on its own failures and generates verbal reinforcement signals to improve subsequent attempts.
+- **Self-Refine** [7]: the model iteratively generates, critiques, and refines its own output.
 
 These systems show gains in accuracy, but they rely on the model evaluating itself using the same representational space that produced the output. This makes it difficult to distinguish reasoning failures caused by task difficulty from those caused by rigid or biased cognitive patterns. Self-evaluation tends to **reinforce dominant reasoning modes** rather than systematically explore alternatives.
 
@@ -55,11 +55,11 @@ Work on agent frameworks (ReAct [8], Toolformer, planning–execution loops) emp
 
 Meta-Reasoning departs from the internalist assumption that reasoning strategy selection and regulation must occur within the language model. The key architectural differences:
 
-**The model is a substrate, not an agent.** It does not select strategies, evaluate its own output, or decide when to stop. All meta-cognitive functions are externalized into a Cognitive Controller that is deliberately semantically blind — it observes the *form* of reasoning (entropy, repetition, stall, premature convergence), not its truth value.
+**The model is a substrate, not an agent.** It does not select strategies, evaluate its own output, or decide when to stop. All meta-cognitive functions are externalized into a Cognitive Controller that is deliberately semantically blind. It observes the *form* of reasoning (entropy, repetition, stall, premature convergence), not its truth value.
 
-**Reasoning is an object of manipulation, not optimization.** Existing meta-reasoning approaches aim to help models choose better tools or prompts to solve tasks more efficiently. We treat reasoning trajectories as objects to be explored, constrained, and transformed — independent of task success.
+**Reasoning is an object of manipulation, not optimization.** Existing meta-reasoning approaches aim to help models choose better tools or prompts to solve tasks more efficiently. We treat reasoning trajectories as objects to be explored, constrained, and transformed, regardless of whether the task succeeds.
 
-**Improvisation through constraint, not freedom.** Instead of asking the model to "think harder" or "reflect", the controller imposes formal mutation operators: banning dominant strategies, requiring unexplored moves, compressing conceptual space, forcing contradiction search. The model improvises because it *cannot do otherwise* — like a jazz musician playing within imposed harmonic constraints.
+**Improvisation through constraint, not freedom.** Instead of asking the model to "think harder" or "reflect", the controller imposes formal mutation operators: banning dominant strategies, requiring unexplored moves, compressing conceptual space, forcing contradiction search. The model improvises because it *cannot do otherwise*, much like a jazz musician playing within imposed harmonic constraints.
 
 **Failure is informative, not terminal.** Dead ends, contradictions, and collapsed trajectories are recorded in the Epistemic Ledger as structural data. The system learns which cognitive spaces to avoid, not what answers to prefer.
 

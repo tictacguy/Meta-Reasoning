@@ -1,5 +1,5 @@
 """
-Reasoning Debugger — "put a breakpoint in thought".
+Reasoning Debugger: "put a breakpoint in thought".
 
 Step-by-step inspection of the cognitive loop with:
 - Cycle-by-cycle replay
@@ -24,7 +24,7 @@ BreakpointFn = Callable[[int, CognitiveMetrics, list[Mutation]], bool]
 
 @dataclass
 class DebugSnapshot:
-    """Frozen state at a single cycle — rewindable."""
+    """Frozen state at a single cycle. Can be rewound."""
     cycle: int
     result: CycleResult
     mutations_before: list[Mutation]

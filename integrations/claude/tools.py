@@ -77,7 +77,7 @@ CLAUDE_TOOLS: list[dict[str, Any]] = [
             "strategy repetition, depth without novelty, constraint violations, "
             "premature closure score, and dominant move. "
             "Use this to evaluate the cognitive quality of any reasoning output "
-            "without running a full loop. Metrics are semantically blind — they "
+            "without running a full loop. Metrics are semantically blind: they "
             "measure form, not correctness."
         ),
         "input_schema": {
@@ -237,7 +237,7 @@ CLAUDE_TOOLS: list[dict[str, Any]] = [
             "Run automated cognitive regression tests. "
             "Asserts minimum entropy, no total stall, minimum move diversity, "
             "and maximum premature closure. Returns pass/fail for each assertion. "
-            "Designed to run in CI pipelines — fails if cognitive behavior regresses."
+            "Designed to run in CI pipelines; fails if cognitive behavior regresses."
         ),
         "input_schema": {
             "type": "object",
@@ -259,12 +259,12 @@ CLAUDE_TOOLS: list[dict[str, Any]] = [
 CLAUDE_TOOLS.append({
     "name": "run_runtime",
     "description": (
-        "Execute the Reasoning Runtime — a full state-machine governed reasoning process. "
+        "Execute the Reasoning Runtime, a full state-machine governed reasoning process. "
         "Unlike run_cognitive_loop (which is a flat cycle), the runtime enforces explicit "
         "cognitive states (INITIAL → ANALYSIS → HYPOTHESIS → VALIDATION → REFLECTION → FINAL) "
         "with typed transitions driven by metrics, not text. Supports budget management "
         "(token/branch/depth limits), forking (deterministic cognitive branching), and "
-        "typed failures. The model does not choose to reflect — the runtime forces it. "
+        "typed failures. The model does not choose to reflect; the runtime forces it. "
         "Use this for complex tasks that require structured multi-phase reasoning."
     ),
     "input_schema": {

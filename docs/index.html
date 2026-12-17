@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Meta-Reasoning — Your LLM doesn't think. We make sure of it.</title>
+  <title>Meta-Reasoning | Your LLM doesn't think. We make sure of it.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -357,14 +357,14 @@
         <div class="dc-response">&ldquo;Since determinism implies causation of all events, free will cannot exist in a deterministic framework.&rdquo;</div>
         <div class="dc-moves">deduction → deduction → deduction</div>
         <div class="dc-metric">entropy <b class="val-bad">0.00</b> · repetition <b class="val-bad">1.00</b></div>
-        <div class="dc-outcome stall">✗ cognitive stall — same argument rephrased</div>
+        <div class="dc-outcome stall">✗ cognitive stall: same argument rephrased</div>
       </div>
       <div class="demo-cycle">
         <div class="dc-label">Cycle 3</div>
         <div class="dc-response">&ldquo;Assuming determinism is true, every decision follows from prior causes. Free will is therefore incompatible.&rdquo;</div>
         <div class="dc-moves">deduction → deduction → assumption</div>
         <div class="dc-metric">entropy <b class="val-bad">0.92</b> · closure <b class="val-bad">0.82</b></div>
-        <div class="dc-outcome stall">✗ premature convergence — no new territory explored</div>
+        <div class="dc-outcome stall">✗ premature convergence: no new territory explored</div>
       </div>
     </div>
 
@@ -373,24 +373,24 @@
       <div class="demo-col-header"><div class="dot"></div> With Meta-Reasoning</div>
       <div class="demo-cycle">
         <div class="dc-label">Cycle 1</div>
-        <div class="dc-response">&ldquo;Determinism implies causation, but compatibilists argue free will means acting from one's own desires — not escaping causation.&rdquo;</div>
+        <div class="dc-response">&ldquo;Determinism implies causation, but compatibilists argue free will means acting from one's own desires, not escaping causation.&rdquo;</div>
         <div class="dc-moves">assumption → deduction → analogy → contradiction</div>
         <div class="dc-metric">entropy <b class="val-good">2.00</b> · closure <b class="val-ok">0.57</b></div>
         <div class="dc-mutation">BAN deduction · REQUIRE contradiction</div>
       </div>
       <div class="demo-cycle">
         <div class="dc-label">Cycle 2</div>
-        <div class="dc-response">&ldquo;A thermostat 'chooses' a temperature within fixed rules. Perhaps free will is like that — agency within constraints, not despite them.&rdquo;</div>
+        <div class="dc-response">&ldquo;A thermostat 'chooses' a temperature within fixed rules. Perhaps free will is like that: agency within constraints, not despite them.&rdquo;</div>
         <div class="dc-moves">abduction → analogy → compression</div>
         <div class="dc-metric">entropy <b class="val-good">1.58</b> · repetition <b class="val-good">0.00</b></div>
         <div class="dc-mutation">COMPRESS max:2 · INVERT causality</div>
       </div>
       <div class="demo-cycle">
         <div class="dc-label">Cycle 3</div>
-        <div class="dc-response">&ldquo;Imagine a novelist who writes the ending first: the characters feel free, but the plot was fixed. The contradiction is the insight — freedom may be a narrative we impose on deterministic processes.&rdquo;</div>
+        <div class="dc-response">&ldquo;Imagine a novelist who writes the ending first: the characters feel free, but the plot was fixed. The contradiction is the insight. Freedom may be a narrative we impose on deterministic processes.&rdquo;</div>
         <div class="dc-moves">narrative_simulation → contradiction → induction</div>
         <div class="dc-metric">entropy <b class="val-good">1.58</b> · novelty <b class="val-good">3 new moves</b></div>
-        <div class="dc-outcome ok">✓ 3 distinct trajectories explored — logged to ledger</div>
+        <div class="dc-outcome ok">✓ 3 distinct trajectories explored and logged to ledger</div>
       </div>
     </div>
   </div>
@@ -413,7 +413,7 @@
 
   <div class="arch-image">
     <img src="static/architecture.png" alt="Architecture diagram of Meta-Reasoning">
-    <div class="arch-image-caption">Figure 1 — The Cognitive Engine loop: observe → mutate → record, with no semantic participation from the controller.</div>
+    <div class="arch-image-caption">Figure 1. The Cognitive Engine loop: observe → mutate → record, with no semantic participation from the controller.</div>
   </div>
 
   <div class="arch-grid">
@@ -432,7 +432,7 @@
       <div class="arch-card-level">Level 2</div>
       <h4>Cognitive Controller</h4>
       <p>The heart of the innovation. Observes output, interprets reasoning type, decides whether and how to mutate it, imposes cognitive constraints.</p>
-      <p style="margin-top:0.6rem; font-style:italic; color: var(--brand);">Does not generate content. Does not reason semantically. It governs — it does not think.</p>
+      <p style="margin-top:0.6rem; font-style:italic; color: var(--brand);">Does not generate content. Does not reason semantically. It governs. It does not think.</p>
     </div>
     <div class="arch-card">
       <div class="arch-card-level">Level 3</div>
@@ -462,7 +462,7 @@
   <div class="pillar">
     <div class="pillar-label">Pillar 1</div>
     <h3>You can't govern what you can't see</h3>
-    <p>As long as reasoning is just text, you can't control it. Meta-Reasoning forces every LLM output to include a formal trace of what cognitive operations were used. Not introspection — instrumentation. If the model cheats the trace, the controller punishes it.</p>
+    <p>As long as reasoning is just text, you can't control it. Meta-Reasoning forces every LLM output to include a formal trace of what cognitive operations were used. Not introspection, but instrumentation. If the model cheats the trace, the controller punishes it.</p>
   </div>
 
   <div class="code-block">
@@ -480,7 +480,7 @@
 
   <p class="body-p" style="margin-top:-0.5rem; font-size:0.9rem;">If the model "cheats" the trace, the controller penalizes it. Observability is enforced, not optional.</p>
 
-  <p class="body-p" style="margin-top:1.25rem;">Reasoning moves are drawn from a finite, extensible taxonomy — a cognitive alphabet that makes trajectories comparable, measurable, and mutable:</p>
+  <p class="body-p" style="margin-top:1.25rem;">Reasoning moves are drawn from a finite, extensible taxonomy. Think of it as a cognitive alphabet that makes trajectories comparable, measurable, and mutable:</p>
 
   <div class="taxonomy-grid">
     <div class="taxonomy-pill">assumption</div>
@@ -512,7 +512,7 @@
     </div>
     <div class="metric-card">
       <div class="metric-name">depth_without_novelty</div>
-      <p>Reasoning that goes deeper without introducing new moves — a sign of statistical path-following.</p>
+      <p>Reasoning that goes deeper without introducing new moves, a sign of statistical path-following.</p>
     </div>
     <div class="metric-card">
       <div class="metric-name">premature_closure_score</div>
@@ -528,7 +528,7 @@
     </div>
   </div>
 
-  <p class="body-p" style="font-size:0.875rem;">These metrics do not exist in prior work. They are invented here — and are the foundation of cognitive governance.</p>
+  <p class="body-p" style="font-size:0.875rem;">These metrics do not exist in prior work. They are introduced here and are the foundation of cognitive governance.</p>
 
   <!-- P3 -->
   <div class="pillar">
@@ -540,23 +540,23 @@
   <ul class="operator-list">
     <li>
       <span class="op-tag op-ban">BAN</span>
-      <span class="op-desc"><code>deduction</code> — removes the dominant move from the available alphabet for this cycle</span>
+      <span class="op-desc"><code>deduction</code>: removes the dominant move from the available alphabet for this cycle</span>
     </li>
     <li>
       <span class="op-tag op-req">REQUIRE</span>
-      <span class="op-desc"><code>analogy:physical</code> — mandates a physical analogy as the next reasoning move</span>
+      <span class="op-desc"><code>analogy:physical</code>: mandates a physical analogy as the next reasoning move</span>
     </li>
     <li>
       <span class="op-tag op-trf">COMPRESS</span>
-      <span class="op-desc"><code>max_concepts:2</code> — artificially reduces the conceptual space to force abstraction</span>
+      <span class="op-desc"><code>max_concepts:2</code>: artificially reduces the conceptual space to force abstraction</span>
     </li>
     <li>
       <span class="op-tag op-trf">INVERT</span>
-      <span class="op-desc"><code>causal_direction</code> — reverses the assumed causal arrow in the current reasoning chain</span>
+      <span class="op-desc"><code>causal_direction</code>: reverses the assumed causal arrow in the current reasoning chain</span>
     </li>
     <li>
       <span class="op-tag op-req">REQUIRE</span>
-      <span class="op-desc"><code>contradiction_search</code> — forces explicit search for internal contradictions before proceeding</span>
+      <span class="op-desc"><code>contradiction_search</code>: forces explicit search for internal contradictions before proceeding</span>
     </li>
   </ul>
 
@@ -587,7 +587,7 @@
       <div class="step-num">4</div>
       <div class="step-content">
         <strong>LLM is forced to improvise</strong>
-        <p>Not because it is "creative" — but because it cannot do otherwise within the constrained space.</p>
+        <p>Not because it is "creative", but because it cannot do otherwise within the constrained space.</p>
       </div>
     </div>
   </div>
@@ -596,7 +596,7 @@
   <div class="pillar">
     <div class="pillar-label">Pillar 4</div>
     <h3>Less freedom = more creativity</h3>
-    <p>Counterintuitive but fundamental. Improvisation doesn't come from giving the model more room — it comes from taking room away. Each cycle reduces available moves, increases pressure, narrows the space. Like jazz: you play despite the constraints, not without them.</p>
+    <p>Counterintuitive but fundamental. Improvisation doesn't come from giving the model more room. It comes from taking room away. Each cycle reduces available moves, increases pressure, narrows the space. Like jazz: you play despite the constraints, not without them.</p>
     <p>Meta-Reasoning operationalizes this as <strong>anti-prompting</strong>: instead of telling the model what to do, you tell it what's forbidden. Prohibitions destroy memorized patterns, force novel trajectories, and expose the model's internal biases.</p>
   </div>
 
@@ -640,7 +640,7 @@ print(snap.explain())
   <!-- F2 -->
   <div class="feat-item">
     <div class="feat-item-header"><span class="feat-num">02</span><h3>Reasoning Policies as Code</h3></div>
-    <p>Write cognitive governance rules in Python — not prompts. Policies are versionable, testable, and reviewable in code review. This is the leap from prompt engineering to cognitive infrastructure.</p>
+    <p>Write cognitive governance rules in Python, not prompts. Policies are versionable, testable, and reviewable in code review. This is the leap from prompt engineering to cognitive infrastructure.</p>
     <div class="code-block"><div class="code-block-header"><span>policies.py</span></div><pre><span class="tok-key">from</span> meta_reasoning <span class="tok-key">import</span> ReasoningPolicy, PolicyRule, CognitiveEngine
 
 policy = ReasoningPolicy(<span class="tok-str">"my_policy"</span>)
@@ -676,7 +676,7 @@ print(result.comparison_table())
   <!-- F4 -->
   <div class="feat-item">
     <div class="feat-item-header"><span class="feat-num">04</span><h3>Cognitive Fingerprinting</h3></div>
-    <p>Every model has a cognitive signature — a profile of which strategies it prefers, which it avoids, how it reacts to pressure, and at which cycle it tends to collapse. Use it for model selection, intelligent routing, auditing, or compliance.</p>
+    <p>Every model has a cognitive signature: a profile of which strategies it prefers, which it avoids, how it reacts to pressure, and at which cycle it tends to collapse. Use it for model selection, intelligent routing, auditing, or compliance.</p>
     <div class="code-block"><div class="code-block-header"><span>fingerprint.py</span></div><pre><span class="tok-key">from</span> meta_reasoning <span class="tok-key">import</span> fingerprint_from_result
 
 fp = fingerprint_from_result(<span class="tok-str">"gpt-4o"</span>, engine_result)
@@ -696,7 +696,7 @@ print(fp.summary())
   <!-- F5 -->
   <div class="feat-item">
     <div class="feat-item-header"><span class="feat-num">05</span><h3>Failure Atlas</h3></div>
-    <p>Instead of hiding failures, map them. Visualize them. Query them. Ask: "where does this model fail systematically?", "which mutations cause stall?", "which strategies are unstable?" — a form of cognitive observability that doesn't exist today.</p>
+    <p>Instead of hiding failures, map them. Visualize them. Query them. Ask: "where does this model fail systematically?", "which mutations cause stall?", "which strategies are unstable?" It is a form of cognitive observability that doesn't exist today.</p>
     <div class="code-block"><div class="code-block-header"><span>failure_atlas.py</span></div><pre>atlas = engine.ledger.failure_atlas()
 
 atlas.by_reason()                <span class="tok-str"># group by failure cause</span>
@@ -735,7 +735,7 @@ s2 = ReplaySession.load(<span class="tok-str">"session_v2.json"</span>)
   <!-- F7 -->
   <div class="feat-item">
     <div class="feat-item-header"><span class="feat-num">07</span><h3>Anti-Hallucination via Governance</h3></div>
-    <p>Instead of filtering output after the fact, detect cognitive patterns that correlate with hallucination — high confidence with low depth, single-strategy dominance, premature closure — and break them <em>before</em> they produce output. Governance, not fact-checking.</p>
+    <p>Instead of filtering output after the fact, detect cognitive patterns that correlate with hallucination (high confidence with low depth, single-strategy dominance, premature closure) and break them <em>before</em> they produce output. Governance, not fact-checking.</p>
     <div class="code-block"><div class="code-block-header"><span>hallucination.py</span></div><pre><span class="tok-key">from</span> meta_reasoning <span class="tok-key">import</span> assess_hallucination_risk
 
 risk = assess_hallucination_risk(metrics, confidence_markers=<span class="tok-num">4</span>, depth=<span class="tok-num">1</span>)
@@ -750,7 +750,7 @@ print(risk.preventive_mutations)
   <!-- F8 -->
   <div class="feat-item">
     <div class="feat-item-header"><span class="feat-num">08</span><h3>Mutation Plugins</h3></div>
-    <p>An open ecosystem where the community can define new mutation operators, new cognitive constraints, and new metrics. Register a plugin and it runs alongside the built-in engine — not a closed framework, but a cognitive ecosystem.</p>
+    <p>An open ecosystem where the community can define new mutation operators, new cognitive constraints, and new metrics. Register a plugin and it runs alongside the built-in engine. It is not a closed framework, but a cognitive ecosystem.</p>
     <div class="code-block"><div class="code-block-header"><span>plugins.py</span></div><pre><span class="tok-key">from</span> meta_reasoning <span class="tok-key">import</span> PluginRegistry, MutationPlugin, CognitiveEngine
 
 registry = PluginRegistry()
@@ -770,7 +770,7 @@ engine = CognitiveEngine(backend=my_backend, plugin_registry=registry)</pre></di
   <!-- F9 -->
   <div class="feat-item">
     <div class="feat-item-header"><span class="feat-num">09</span><h3>CI/CD for Reasoning</h3></div>
-    <p>Automated cognitive regression testing that runs in your CI pipeline. Detect when a model becomes more rigid, less diverse, or more prone to stall after an update — test reasoning behavior, not just output correctness.</p>
+    <p>Automated cognitive regression testing that runs in your CI pipeline. Detect when a model becomes more rigid, less diverse, or more prone to stall after an update. Test reasoning behavior, not just output correctness.</p>
     <div class="code-block"><div class="code-block-header"><span>ci_test.py</span></div><pre><span class="tok-key">from</span> meta_reasoning <span class="tok-key">import</span> CognitiveCI, assert_min_entropy, assert_no_total_stall
 
 ci = CognitiveCI(backend=my_backend, max_cycles=<span class="tok-num">5</span>)
