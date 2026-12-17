@@ -1,6 +1,7 @@
 """
 Example: governed cognitive loop with OpenAI GPT.
 
+Needs the optional dependency: pip install "meta-reasoning[openai]"
 Run with: OPENAI_API_KEY=<your-key> python -m examples.openai_example
 """
 

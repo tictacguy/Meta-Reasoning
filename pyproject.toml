@@ -19,11 +19,11 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
-    "openai>=1.0",
     "pydantic>=2.0",
 ]
 
 [project.optional-dependencies]
+openai = ["openai>=1.0"]
 dev = ["pytest>=7.0", "mypy>=1.0", "ruff>=0.4"]
 
 [project.urls]
@@ -33,6 +33,9 @@ Issues = "https://github.com/tictacguy/MetaReasoning/issues"
 
 [tool.setuptools.packages.find]
 include = ["meta_reasoning*"]
+
+[tool.setuptools.package-data]
+meta_reasoning = ["py.typed"]
 
 [tool.ruff]
 line-length = 100

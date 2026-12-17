@@ -39,6 +39,11 @@ The model doesn't think. It executes. The thinking happens in the architecture a
 pip install meta-reasoning
 ```
 
+The core library depends only on pydantic. The OpenAI example needs the `openai` extra:
+```bash
+pip install "meta-reasoning[openai]"
+```
+
 Or from source with dev dependencies:
 ```bash
 pip install -e ".[dev]"
@@ -272,6 +277,7 @@ python -m examples.mock_example
 
 ### With OpenAI
 ```bash
+pip install "meta-reasoning[openai]"
 export OPENAI_API_KEY=<your-key>
 python -m examples.openai_example
 ```

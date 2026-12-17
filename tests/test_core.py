@@ -203,3 +203,19 @@ class TestEngine:
         engine = CognitiveEngine(backend=MockBackend(), max_cycles=3)
         engine.run("Test task")
         assert engine.ledger.size > 0
+
+
+# ---------------------------------------------------------------------------
+# Packaging
+# ---------------------------------------------------------------------------
+
+def test_version_is_exposed():
+    import meta_reasoning
+
+    assert isinstance(meta_reasoning.__version__, str) and meta_reasoning.__version__
+
+
+def test_py_typed_marker_is_present():
+    from importlib.resources import files
+
+    assert files("meta_reasoning").joinpath("py.typed").is_file()
