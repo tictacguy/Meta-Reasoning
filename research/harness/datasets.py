@@ -106,8 +106,16 @@ def _bbh() -> list[Item]:
         examples = json.loads(_fetch(f"bbh-{t}"))["examples"]
         for i, ex in enumerate(examples):
             target = ex["target"].strip()
-            kind = "choice" if target.startswith("(") else "text"
-            items.append(Item(f"bbh-{t}-{i}", "bbh", ex["input"], target, kind, {"task": t}))
+            meta = {"task": t}
+            if target.startswith("("):
+                kind = "choice"
+            elif t == "multistep_arithmetic_two":
+                kind = "number"
+            else:
+                kind = "text"
+                if t == "web_of_lies":
+                    meta["hint"] = "The answer is Yes or No."
+            items.append(Item(f"bbh-{t}-{i}", "bbh", ex["input"], target, kind, meta))
     return items
 
 

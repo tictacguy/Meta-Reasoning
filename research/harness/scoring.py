@@ -26,8 +26,8 @@ _ANSWER_RE = re.compile(r"ANSWER\s*:\s*(.+)", re.IGNORECASE)
 _NUM_RE = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
 
 
-def task_prompt(question: str, kind: str) -> str:
-    return f"{question}\n\n{ANSWER_INSTRUCTION.format(hint=HINTS[kind])}"
+def task_prompt(question: str, kind: str, hint: str | None = None) -> str:
+    return f"{question}\n\n{ANSWER_INSTRUCTION.format(hint=hint or HINTS[kind])}"
 
 
 def _last_boxed(text: str) -> str | None:

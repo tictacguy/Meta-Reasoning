@@ -13,8 +13,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict
 from pathlib import Path
@@ -73,6 +75,24 @@ def _backend(cfg: dict, items: list[Item], run: int, method: str):
     raise ValueError(b["type"])
 
 
+def _wait_for_ac_power() -> None:
+    """Pause while the Mac runs on battery (macOS only; elsewhere this is a no-op)."""
+    warned = False
+    while True:
+        try:
+            out = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True).stdout
+        except FileNotFoundError:
+            return
+        if "Battery Power" not in out:
+            if warned:
+                print(f"  {time.strftime('%H:%M')} back on AC power, resuming", file=sys.stderr, flush=True)
+            return
+        if not warned:
+            print(f"  {time.strftime('%H:%M')} on battery, pausing", file=sys.stderr, flush=True)
+            warned = True
+        time.sleep(60)
+
+
 def execute(cfg: dict, out_dir: Path) -> None:
     items = _items(cfg)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -82,28 +102,45 @@ def execute(cfg: dict, out_dir: Path) -> None:
         for line in samples_path.read_text().splitlines():
             r = json.loads(line)
             done.add((r["run"], r["method"], r["item"]))
+    # Jobs are interleaved item by item, so a run stopped halfway still compares the methods
+    # on the same items.
     jobs = []
     for run in range(cfg.get("runs", 1)):
-        for method, k in cfg["methods"].items():
-            backend = _backend(cfg, items, run, method)
-            for it in items:
+        backends = {m: _backend(cfg, items, run, m) for m in cfg["methods"]}
+        for it in items:
+            for method, k in cfg["methods"].items():
                 if (run, method, it.id) not in done:
-                    jobs.append((run, method, k, it, backend))
+                    jobs.append((run, method, k, it, backends[method]))
     print(f"{len(jobs)} jobs to run ({len(done)} already done)", file=sys.stderr)
     write_lock = threading.Lock()
+    t0, calls0 = time.time(), 0
+
+    def job(m, it, b, k):
+        _wait_for_ac_power()
+        return run_method(m, it, b, k)
+
     with ThreadPoolExecutor(max_workers=cfg.get("workers", 2)) as pool, samples_path.open("a") as f:
-        futs = {pool.submit(run_method, m, it, b, k): (run, m, it) for run, m, k, it, b in jobs}
+        futs = {pool.submit(job, m, it, b, k): (run, m, it) for run, m, k, it, b in jobs}
         for n, fut in enumerate(as_completed(futs), 1):
             run, m, it = futs[fut]
-            samples = fut.result()
+            try:
+                samples, error = [asdict(s) for s in fut.result()], None
+            except (ConnectionError, OSError):
+                raise  # infrastructure problem (e.g. Ollama down): stop, the run can be resumed
+            except Exception as e:  # a crash inside the method counts as a failed item
+                samples, error = [], f"{type(e).__name__}: {e}"
             rec = {"run": run, "method": m, "item": it.id, "benchmark": it.benchmark,
                    "kind": it.kind, "gold": it.answer, "meta": it.meta,
-                   "samples": [asdict(s) for s in samples]}
+                   "samples": samples, "error": error}
             with write_lock:
                 f.write(json.dumps(rec) + "\n")
                 f.flush()
-            if n % 25 == 0:
-                print(f"  {n}/{len(jobs)} done", file=sys.stderr)
+            calls0 += sum(not s["meta"].get("cached") for s in samples)
+            if n % 10 == 0:
+                mins = (time.time() - t0) / 60
+                rate = calls0 / mins if mins else 0.0
+                print(f"  {time.strftime('%H:%M')} {n}/{len(jobs)} jobs, {calls0} new calls, "
+                      f"{rate:.1f} calls/min", file=sys.stderr, flush=True)
 
 
 def summarize(cfg: dict, out_dir: Path) -> dict:
@@ -115,7 +152,7 @@ def summarize(cfg: dict, out_dir: Path) -> dict:
     for method in cfg["methods"]:
         for rule_name, rule in _rules(cfg["rules"][method]).items():
             for bench in benches:
-                accs, toks, outs, calls, lats, confs, cors = [], [], [], [], [], [], []
+                accs, toks, outs, calls, lats, confs, cors, errs = [], [], [], [], [], [], [], []
                 n_items = 0
                 for run in runs:
                     rs = [r for r in recs if r["method"] == method and r["run"] == run
@@ -141,6 +178,7 @@ def summarize(cfg: dict, out_dir: Path) -> dict:
                             confs.append(agg.vote(answers[:used], r["kind"])[1])
                             cors.append(ok)
                     accs.append(sum(ok_run) / len(ok_run))
+                    errs.append(sum(bool(r.get("error")) for r in rs) / len(rs))
                     toks.append(tok / len(rs))
                     outs.append(tout_sum / len(rs))
                     calls.append(ncall / len(rs))
@@ -155,6 +193,7 @@ def summarize(cfg: dict, out_dir: Path) -> dict:
                     "output_tokens_per_item": agg.mean_std(outs)[0],
                     "latency_per_item_s": agg.mean_std(lats)[0],
                     "ece_vote_share": agg.ece(confs, cors) if confs else None,
+                    "crash_rate": agg.mean_std(errs)[0],
                 }
     comps = {}
     ref = tuple(cfg.get("reference", ["cot", "first"]))
@@ -176,13 +215,13 @@ def summarize(cfg: dict, out_dir: Path) -> dict:
     summary = {"config": cfg, "results": {"|".join(k): v for k, v in table.items()},
                "paired_vs_reference": comps}
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-    lines = ["| method | rule | benchmark | n | accuracy % (mean ± sd over runs) | calls/item | tokens/item | output tokens/item | seconds/item | ECE |",
-             "|---|---|---|---|---|---|---|---|---|---|"]
+    lines = ["| method | rule | benchmark | n | accuracy % (mean ± sd over runs) | calls/item | tokens/item | output tokens/item | seconds/item | ECE | crash % |",
+             "|---|---|---|---|---|---|---|---|---|---|---|"]
     for (method, rule_name, bench), v in sorted(table.items(), key=lambda x: (x[0][2] != "ALL", x[0][2], x[0][0], x[0][1])):
         e = f"{v['ece_vote_share']:.3f}" if v["ece_vote_share"] is not None else ""
         lines.append(f"| {method} | {rule_name} | {bench} | {v['n_items']} | {100 * v['acc_mean']:.1f} ± {100 * v['acc_std']:.1f}"
                      f" | {v['calls_per_item']:.2f} | {v['tokens_per_item']:.0f} | {v['output_tokens_per_item']:.0f}"
-                     f" | {v['latency_per_item_s']:.1f} | {e} |")
+                     f" | {v['latency_per_item_s']:.1f} | {e} | {100 * v['crash_rate']:.0f} |")
     lines += ["", "Paired difference vs reference, accuracy points, 95% bootstrap CI over items "
               "(each item averaged over runs):", ""]
     for name, c in comps.items():

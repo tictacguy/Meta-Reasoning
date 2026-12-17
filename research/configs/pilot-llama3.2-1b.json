@@ -1,0 +1,19 @@
+{
+  "name": "pilot-llama3.2-1b",
+  "_note": "Pipeline pilot on a local model: 5 items per benchmark, 1 run. Not a result.",
+  "backend": {"type": "ollama", "model": "llama3.2:1b", "temperature": 0.7, "max_tokens": 2048, "num_ctx": 4096},
+  "benchmarks": {"gsm8k": 5, "math500": 5, "bbh": 5},
+  "subset_seed": 0,
+  "runs": 1,
+  "workers": 2,
+  "methods": {"cot": 3, "json": 1, "engine": 3, "engine_nomut": 3},
+  "rules": {
+    "cot": ["first", "vote@3"],
+    "json": ["first"],
+    "engine": ["first", "last", "vote@3"],
+    "engine_nomut": ["first", "last", "vote@3"]
+  },
+  "reference": ["cot", "first"],
+  "assumed_output_tokens_per_call": {"default": 300},
+  "measured_output_tokens_per_s": 50
+}

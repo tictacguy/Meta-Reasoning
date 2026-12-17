@@ -12,16 +12,19 @@ because sample i never depends on samples after i.
 - engine:     the unmodified CognitiveEngine for k cycles (mutations + ledger feedback).
 - engine_nomut: CognitiveEngine with an empty policy: ledger feedback only, no mutations.
 - engine_minus:<TYPE>: CognitiveEngine with one mutation type removed (ablation).
+- portfolio:  k free-form samples, each told to use a different approach (parallel strategy
+              diversity instead of sequential bans), aggregated by vote.
 """
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from typing import Any
 
 from meta_reasoning import CognitiveEngine, Substrate
 from meta_reasoning.mutations import generate_mutations
-from meta_reasoning.types import CognitiveMetrics, Mutation, MutationType
+from meta_reasoning.types import CognitiveMetrics, CognitiveMove, Mutation, MutationType
 
 from .backends import Backend
 from .datasets import Item
@@ -35,6 +38,23 @@ def _usage(resp: dict[str, Any] | None) -> dict[str, Any]:
     u = resp.get("usage", {})
     return {"tokens_in": int(u.get("input_tokens", 0)), "tokens_out": int(u.get("output_tokens", 0)),
             "latency_s": float(resp.get("latency_s", 0.0)), "cached": bool(resp.get("cached"))}
+
+
+VALID_MOVES = {m.value for m in CognitiveMove}
+
+
+def _protocol(resp: dict[str, Any] | None) -> dict[str, Any]:
+    """How well a raw response follows the JSON protocol, judged on the raw text."""
+    text = (resp or {}).get("content", "") or ""
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        return {"json_ok": False, "trace_ok": False, "labels": [], "invalid_labels": 0}
+    trace = data.get("reasoning_trace") if isinstance(data, dict) else None
+    moves = trace.get("moves", []) if isinstance(trace, dict) else []
+    moves = [m for m in moves if isinstance(m, str)] if isinstance(moves, list) else []
+    return {"json_ok": isinstance(data, dict), "trace_ok": isinstance(trace, dict),
+            "labels": moves, "invalid_labels": sum(m not in VALID_MOVES for m in moves)}
 
 
 @dataclass
@@ -59,7 +79,7 @@ class _Without:
 
 def _cot(item: Item, backend: Backend, k: int) -> list[Sample]:
     msgs = [{"role": "system", "content": COT_SYSTEM},
-            {"role": "user", "content": task_prompt(item.question, item.kind)}]
+            {"role": "user", "content": task_prompt(item.question, item.kind, item.meta.get("hint"))}]
     out = []
     for _ in range(k):
         r = backend.generate(msgs)
@@ -68,21 +88,44 @@ def _cot(item: Item, backend: Backend, k: int) -> list[Sample]:
     return out
 
 
+# H5: one approach per sample, in a fixed order, free-form output. Sample i uses STRATEGIES[i % 6],
+# so a prefix of length j is exactly the portfolio of the first j strategies.
+STRATEGIES = (
+    "Work forward from the given facts, one deduction at a time.",
+    "First list the quantities, cases or objects involved, then work through them systematically.",
+    "Work backwards from what is asked: decide what you would need to know, then find it.",
+    "First estimate the answer roughly, then compute it exactly and check it against the estimate.",
+    "First restate the problem in your own words and write down any hidden assumptions, then solve it.",
+    "Solve it, then check your result against every condition in the problem and fix any contradiction.",
+)
+
+
+def _portfolio(item: Item, backend: Backend, k: int) -> list[Sample]:
+    out = []
+    for i in range(k):
+        msgs = [{"role": "system", "content": f"{COT_SYSTEM} Approach: {STRATEGIES[i % len(STRATEGIES)]}"},
+                {"role": "user", "content": task_prompt(item.question, item.kind, item.meta.get("hint"))}]
+        r = backend.generate(msgs)
+        out.append(Sample(extract(r.get("content", ""), item.kind), r.get("content", ""),
+                          {"stop_reason": r.get("stop_reason"), "strategy": i % len(STRATEGIES), **_usage(r)}))
+    return out
+
+
 def _json(item: Item, backend: Backend, k: int) -> list[Sample]:
     sub = Substrate(backend)
     out = []
     for _ in range(k):
-        o = sub.generate(task=task_prompt(item.question, item.kind))
+        o = sub.generate(task=task_prompt(item.question, item.kind, item.meta.get("hint")))
         out.append(Sample(extract(o.content, item.kind), o.content,
                           {"moves": [m.value for m in o.reasoning_trace.moves],
-                           "parsed_json": o.raw is not None and o.content != o.raw.get("content"),
-                           **_usage(o.raw)}))
+                           "stop_reason": (o.raw or {}).get("stop_reason"),
+                           **_protocol(o.raw), **_usage(o.raw)}))
     return out
 
 
 def _engine(item: Item, backend: Backend, k: int, policy: object | None) -> list[Sample]:
     eng = CognitiveEngine(backend=backend, max_cycles=k, policy=policy)
-    res = eng.run(task_prompt(item.question, item.kind))
+    res = eng.run(task_prompt(item.question, item.kind, item.meta.get("hint")))
     out = []
     for c in res.cycles:
         out.append(Sample(extract(c.output.content, item.kind), c.output.content, {
@@ -90,6 +133,8 @@ def _engine(item: Item, backend: Backend, k: int, policy: object | None) -> list
             "outcome": c.outcome,
             "entropy": c.metrics.entropy,
             "violations": c.metrics.constraint_violations,
+            "stop_reason": (c.output.raw or {}).get("stop_reason"),
+            **_protocol(c.output.raw),
             **_usage(c.output.raw),
         }))
     # Record which mutations were active in each cycle (from the ledger).
@@ -105,6 +150,8 @@ def run_method(method: str, item: Item, backend: Backend, k: int) -> list[Sample
         return _cot(item, backend, k)
     if method == "json":
         return _json(item, backend, k)
+    if method == "portfolio":
+        return _portfolio(item, backend, k)
     if method == "engine":
         return _engine(item, backend, k, policy=None)
     if method == "engine_nomut":
