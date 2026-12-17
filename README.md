@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/tictacguy/Meta-Reasoning/main/docs/static/logo_gh.png" alt="Meta-Reasoning" width="500">
+  <img src="https://raw.githubusercontent.com/tictacguy/MetaReasoning/main/docs/static/logo_gh.png" alt="Meta-Reasoning" width="500">
 </p>
 
 <p align="center">
@@ -20,7 +20,7 @@ An SDK that rejects the illusion of autonomous LLM reasoning. Instead of treatin
 
 The model doesn't think. It executes. The thinking happens in the architecture around it.
 
-🌐 Meta-Reasoning Website: https://tictacguy.github.io/Meta-Reasoning/
+🌐 Meta-Reasoning Website: https://tictacguy.github.io/MetaReasoning/
 
 ### 🔌 Native Integrations
 
@@ -46,7 +46,7 @@ No self-reflection. No "think step by step". No autonomous agents.
 ## Architecture
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/tictacguy/Meta-Reasoning/main/docs/static/architecture.png" alt="Architecture" width="100%">
+  <img src="https://raw.githubusercontent.com/tictacguy/MetaReasoning/main/docs/static/architecture.png" alt="Architecture" width="100%">
 </p>
 
 ### Level 1 — Generative Substrate (LLM)
@@ -325,7 +325,7 @@ meta_reasoning/
 
 ## Related Work & Philosophy
 
-For a detailed comparison with Chain-of-Thought, Tree-of-Thoughts, Meta-Reasoning Prompting, Reflexion, Self-Refine, ReAct, and other approaches — including a comparative table — see the **[full Related Work page](https://tictacguy.github.io/Meta-Reasoning/#related-work)** on the project website.
+For a detailed comparison with Chain-of-Thought, Tree-of-Thoughts, Meta-Reasoning Prompting, Reflexion, Self-Refine, ReAct, and other approaches — including a comparative table — see the **[full Related Work page](https://tictacguy.github.io/MetaReasoning/#related-work)** on the project website.
 
 The short version: every existing approach keeps the LLM as the cognitive subject. We don't. The model is a substrate. The reasoning is governed from outside.
 
