@@ -255,3 +255,35 @@ def test_parse_tolerates_bad_numbers_and_content_types():
     assert out.reasoning_trace.depth == 1
     assert out.reasoning_trace.confidence_markers == 0
     assert out.reasoning_trace.moves == [CognitiveMove.ASSUMPTION]
+
+
+# ---------------------------------------------------------------------------
+# Errors
+# ---------------------------------------------------------------------------
+
+from meta_reasoning import BackendError, MetaReasoningError
+
+
+def test_error_hierarchy():
+    assert issubclass(BackendError, MetaReasoningError)
+
+
+def test_backend_exception_is_wrapped_with_its_cause():
+    class Broken:
+        def generate(self, messages):
+            raise TimeoutError("no answer")
+
+    with pytest.raises(BackendError) as info:
+        Substrate(Broken()).generate(task="t")
+    assert isinstance(info.value.__cause__, TimeoutError)
+    with pytest.raises(BackendError):
+        CognitiveEngine(backend=Broken(), max_cycles=2).run("t")
+
+
+def test_backend_returning_a_non_dict_is_an_error():
+    class Wrong:
+        def generate(self, messages):
+            return "plain text"
+
+    with pytest.raises(BackendError, match="expected a dict"):
+        Substrate(Wrong()).generate(task="t")
