@@ -222,3 +222,45 @@ def test_substrate_does_not_rewrap_backend_errors():
     with pytest.raises(BackendError) as info:
         Substrate(Failing()).generate(task="t")
     assert info.value.retryable and info.value.__cause__ is None
+
+
+# ---------------------------------------------------------------------------
+# Transport security and secret handling
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("url", ["http://api.example.com/v1", "http://10.0.0.5:8000/v1"])
+def test_plain_http_to_remote_hosts_is_refused(url):
+    with pytest.raises(ValueError, match="plain http"):
+        OpenAICompatibleBackend("m", base_url=url, api_key="k")
+    OpenAICompatibleBackend("m", base_url=url, api_key="k", allow_insecure_http=True)
+
+
+@pytest.mark.parametrize("url", ["http://localhost:11434/v1", "http://127.0.0.1:8000/v1",
+                                 "http://[::1]:8000/v1", "https://api.example.com/v1"])
+def test_https_and_local_http_are_accepted(url):
+    OpenAICompatibleBackend("m", base_url=url)
+
+
+@pytest.mark.parametrize("url", ["ftp://example.com", "api.example.com/v1", "file:///etc/passwd"])
+def test_non_http_urls_are_refused(url):
+    with pytest.raises(ValueError):
+        OpenAICompatibleBackend("m", base_url=url)
+
+
+SECRET = "sk-test-0123456789abcdef"
+
+
+def test_api_key_is_not_in_repr(monkeypatch):
+    assert SECRET not in repr(OpenAICompatibleBackend("m", api_key=SECRET))
+    monkeypatch.setenv("OPENAI_API_KEY", SECRET)
+    b = OpenAICompatibleBackend("m")
+    assert SECRET not in repr(b) and "api_key=set" in repr(b)
+
+
+def test_api_key_is_not_in_errors_even_if_the_server_echoes_it(server, caplog):
+    s = server(status=401, body={"error": f"invalid key {SECRET}"})
+    b = OpenAICompatibleBackend("m", base_url=s.url, api_key=SECRET)
+    with caplog.at_level("DEBUG"), pytest.raises(BackendError) as info:
+        b.generate([{"role": "user", "content": "hi"}])
+    assert SECRET not in str(info.value) and "[redacted]" in str(info.value)
+    assert SECRET not in caplog.text

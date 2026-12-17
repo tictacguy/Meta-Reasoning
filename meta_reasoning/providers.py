@@ -14,6 +14,7 @@ import os
 import random
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from typing import Any
@@ -22,13 +23,19 @@ from .errors import BackendError
 from .substrate import LLMBackend
 
 _RETRYABLE_STATUS = {408, 409, 429, 500, 502, 503, 504}
+_LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 
 class OpenAICompatibleBackend:
     """Chat completions over HTTP.
 
     The API key is read from ``api_key`` or, if that is None, from the environment variable
-    named by ``api_key_env``. Local servers usually need no key.
+    named by ``api_key_env``. Local servers usually need no key. The key never appears in the
+    object's repr or in error messages.
+
+    Plain ``http://`` is accepted only for local hosts (localhost, 127.0.0.1, ::1), so that a key
+    is not sent in clear text by mistake. Pass ``allow_insecure_http=True`` to use plain HTTP
+    with another host, for example inside a private network.
     """
 
     def __init__(
@@ -42,7 +49,15 @@ class OpenAICompatibleBackend:
         timeout: float = 60.0,
         json_mode: bool = False,
         extra_body: dict[str, Any] | None = None,
+        allow_insecure_http: bool = False,
     ) -> None:
+        parsed = urllib.parse.urlsplit(base_url)
+        if parsed.scheme not in ("http", "https") or not parsed.hostname:
+            raise ValueError(f"base_url must be an http(s) URL, got {base_url!r}")
+        if parsed.scheme == "http" and not allow_insecure_http and parsed.hostname not in _LOCAL_HOSTS:
+            raise ValueError(
+                f"refusing plain http to {parsed.hostname}: use https, or pass allow_insecure_http=True"
+            )
         self.model = model
         self.base_url = base_url.rstrip("/")
         self._api_key = api_key if api_key is not None else os.environ.get(api_key_env)
@@ -51,6 +66,13 @@ class OpenAICompatibleBackend:
         self.timeout = timeout
         self.json_mode = json_mode
         self.extra_body = dict(extra_body or {})
+
+    def __repr__(self) -> str:
+        return (f"{type(self).__name__}(model={self.model!r}, base_url={self.base_url!r}, "
+                f"api_key={'set' if self._api_key else 'not set'})")
+
+    def _redact(self, text: str) -> str:
+        return text.replace(self._api_key, "[redacted]") if self._api_key else text
 
     def generate(self, messages: list[dict[str, str]]) -> dict[str, Any]:
         body: dict[str, Any] = {"model": self.model, "messages": messages,
@@ -68,11 +90,12 @@ class OpenAICompatibleBackend:
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                 data = json.loads(resp.read())
         except urllib.error.HTTPError as e:
-            detail = e.read(500).decode(errors="replace")
+            detail = self._redact(e.read(500).decode(errors="replace"))
             raise BackendError(f"HTTP {e.code} from {self.base_url}: {detail}",
                                retryable=e.code in _RETRYABLE_STATUS) from e
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
-            raise BackendError(f"cannot reach {self.base_url}: {e}", retryable=True) from e
+            raise BackendError(f"cannot reach {self.base_url}: {self._redact(str(e))}",
+                               retryable=True) from e
         except json.JSONDecodeError as e:
             raise BackendError(f"invalid JSON from {self.base_url}") from e
         try:
