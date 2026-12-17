@@ -10,11 +10,14 @@
   <a href="https://pypi.org/project/meta-reasoning/"><img src="https://img.shields.io/pypi/v/meta-reasoning" alt="PyPI"></a>
   <a href="https://pypi.org/project/meta-reasoning/"><img src="https://img.shields.io/pypi/pyversions/meta-reasoning" alt="Python"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue.svg" alt="License"></a>
+  <a href="https://tictacguy.github.io/MetaReasoning/"><img src="https://img.shields.io/badge/website-tictacguy.github.io-blue" alt="Website"></a>
 </p>
 
 ---
 
-> **Reasoning is not a property of the model — it is an emergent dynamic of external control.**
+> **Reasoning is not a property of the model: it is an emergent dynamic of external control.**
+
+Meta-Reasoning is a Python library that runs a language model inside an external control loop. On every cycle the model returns its answer together with a structured trace of the reasoning moves it used, and a controller measures that trace (move diversity, repeated strategies, stalls, early closure) and bans or requires specific moves in the next cycle when the model keeps falling back on the same pattern. It is meant for researchers and developers who want to study, steer and log how a model reasons, with any LLM you can call through a simple `generate(messages)` method.
 
 An SDK that rejects the illusion of autonomous LLM reasoning. Instead of treating language models as cognitive agents, Meta-Reasoning introduces **cognitive heteronomy**: reasoning is governed, observed, and mutated from the outside.
 
@@ -30,11 +33,22 @@ The model doesn't think. It executes. The thinking happens in the architecture a
 | Native tool definitions with strict JSON schemas. Claude plans multi-step cognitive executions autonomously. | Declarative plugin with capability discovery, cost/risk metadata, and autonomous chaining. | Typed Pydantic API. Codex generates correct calls by reading the type contracts. |
 | [`integrations/claude/`](integrations/claude/) | [`integrations/openclaw/`](integrations/openclaw/) | [`integrations/codex/`](integrations/codex/) |
 
+## Installation
+
+```bash
+pip install meta-reasoning
+```
+
+Or from source with dev dependencies:
+```bash
+pip install -e ".[dev]"
+```
+
 ---
 
 ## Core Thesis
 
-LLMs are generative substrates, not minds. What is commonly called "reasoning" is pattern replay — not deliberation. This SDK externalizes all meta-cognitive functions into a **Cognitive Controller** that:
+LLMs are generative substrates, not minds. What is commonly called "reasoning" is pattern replay, not deliberation. This SDK externalizes all meta-cognitive functions into a **Cognitive Controller** that:
 
 - **Observes** the *form* of reasoning (not its content)
 - **Measures** trajectory, redundancy, stall, and premature convergence
@@ -49,18 +63,18 @@ No self-reflection. No "think step by step". No autonomous agents.
   <img src="https://raw.githubusercontent.com/tictacguy/MetaReasoning/main/docs/static/architecture.png" alt="Architecture" width="100%">
 </p>
 
-### Level 1 — Generative Substrate (LLM)
+### Level 1: Generative Substrate (LLM)
 Produces text and structures. Decides nothing. Stateless by design.
 
-### Level 2 — Cognitive Controller
-The heart. Semantically blind — it doesn't evaluate truth, it evaluates *cognitive form*:
+### Level 2: Cognitive Controller
+The heart. Semantically blind: it doesn't evaluate truth, it evaluates *cognitive form*:
 - Entropy of reasoning moves
 - Strategy repetition index
 - Depth without novelty
 - Constraint violation rate
 - Premature closure score
 
-### Level 3 — Epistemic Ledger
+### Level 3: Epistemic Ledger
 Not RAG. Not content memory. A structural trace of:
 - Cognitive transformations attempted
 - Strategies that produced stall
@@ -95,7 +109,7 @@ The controller doesn't say "reason better". It says:
 - **INVERT_CAUSALITY**: "reverse the causal direction"
 - **REQUIRE_CONTRADICTION**: "find an internal contradiction"
 
-Improvisation emerges from constraint, not freedom — like jazz.
+Improvisation emerges from constraint, not freedom, like jazz.
 
 ### Failure as First-Class Output
 The system does not optimize for correct answers. Failure is informative:
@@ -120,7 +134,7 @@ print(snap.explain())
 ```
 
 ### 2. Reasoning Policies as Code
-Write cognitive governance rules in Python — not prompts. Versionable, testable, reviewable.
+Write cognitive governance rules in Python, not prompts. Versionable, testable, reviewable.
 
 ```python
 from meta_reasoning import ReasoningPolicy, PolicyRule, CognitiveEngine, strict_diversity_policy
@@ -215,7 +229,7 @@ engine = CognitiveEngine(backend=my_backend, plugin_registry=registry)
 ```
 
 ### 9. CI/CD for Reasoning
-Automated cognitive regression testing. Detect when a model becomes more rigid, less diverse, or more prone to stall — in your CI pipeline.
+Automated cognitive regression testing. Detect when a model becomes more rigid, less diverse, or more prone to stall, directly in your CI pipeline.
 
 ```python
 from meta_reasoning import CognitiveCI, assert_min_entropy, assert_no_total_stall
@@ -230,7 +244,7 @@ assert report.passed  # Fails CI if cognitive behavior regresses
 ```
 
 ### 10. Reasoning Runtime
-A first-class runtime that treats reasoning as a computational process — not text. Explicit cognitive states (INITIAL → ANALYSIS → HYPOTHESIS → VALIDATION → REFLECTION → FINAL), typed transitions driven by metrics, budget management, and deterministic forking. The model does not choose to reflect. The runtime forces it.
+A first-class runtime that treats reasoning as a computational process, not text. Explicit cognitive states (INITIAL → ANALYSIS → HYPOTHESIS → VALIDATION → REFLECTION → FINAL), typed transitions driven by metrics, budget management, and deterministic forking. The model does not choose to reflect. The runtime forces it.
 
 ```python
 from meta_reasoning import ReasoningRuntime, ReasoningBudget
@@ -247,17 +261,6 @@ print(result.summary())
 #   States visited: initial → analysis → hypothesis → validation → reflection → final
 #   Cycles:         6
 #   Budget: 6/8 cycles, 0/4 branches
-```
-
-## Installation
-
-```bash
-pip install meta-reasoning
-```
-
-Or from source with dev dependencies:
-```bash
-pip install -e ".[dev]"
 ```
 
 ## Quick Start
@@ -307,9 +310,9 @@ pytest tests/ -v
 meta_reasoning/
 ├── __init__.py        # Public API
 ├── types.py           # Cognitive moves, traces, mutations, metrics
-├── substrate.py       # Level 1 — LLM interface
-├── controller.py      # Level 2 — Cognitive Controller
-├── ledger.py          # Level 3 — Epistemic Ledger + Failure Atlas
+├── substrate.py       # Level 1: LLM interface
+├── controller.py      # Level 2: Cognitive Controller
+├── ledger.py          # Level 3: Epistemic Ledger + Failure Atlas
 ├── metrics.py         # Semantically-blind cognitive metrics
 ├── mutations.py       # Mutation operator generation
 ├── engine.py          # The governed cognitive loop
@@ -325,10 +328,10 @@ meta_reasoning/
 
 ## Related Work & Philosophy
 
-For a detailed comparison with Chain-of-Thought, Tree-of-Thoughts, Meta-Reasoning Prompting, Reflexion, Self-Refine, ReAct, and other approaches — including a comparative table — see the **[full Related Work page](https://tictacguy.github.io/MetaReasoning/#related-work)** on the project website.
+For a detailed comparison with Chain-of-Thought, Tree-of-Thoughts, Meta-Reasoning Prompting, Reflexion, Self-Refine, ReAct, and other approaches (including a comparative table), see the **[full Related Work page](https://tictacguy.github.io/MetaReasoning/#related-work)** on the project website.
 
 The short version: every existing approach keeps the LLM as the cognitive subject. We don't. The model is a substrate. The reasoning is governed from outside.
 
 ## License
 
-AGPL-3.0 -- See [LICENSE](LICENSE) for details.
+Meta-Reasoning is released under the GNU Affero General Public License v3.0 (AGPL-3.0). See [LICENSE](LICENSE) for the full text.
