@@ -15,5 +15,10 @@ class BackendError(MetaReasoningError):
     """The LLM backend failed or returned something that is not a response.
 
     The original exception, when there is one, is available as ``__cause__``.
+    ``retryable`` is True when trying again may succeed (timeouts, rate limits, 5xx).
     """
+
+    def __init__(self, message: str, *, retryable: bool = False) -> None:
+        super().__init__(message)
+        self.retryable = retryable
 
