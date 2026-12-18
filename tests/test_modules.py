@@ -183,3 +183,32 @@ def test_runtime_fork_runs_one_branch_per_mutation_set():
     assert [f.branch_id for f in forks] == [0, 1]
     assert forks[1].mutations_applied == branches[1]
     assert rt.budget.branches_used == 2
+
+
+# ---------------------------------------------------------------------------
+# Mutations and replay edge cases
+# ---------------------------------------------------------------------------
+
+def test_ban_or_require_without_target_is_a_clear_error():
+    import pytest
+
+    from meta_reasoning import Mutation, MutationType
+
+    for kind in (MutationType.BAN, MutationType.REQUIRE):
+        with pytest.raises(ValueError, match="needs a target"):
+            Mutation(type=kind).to_prompt_constraint()
+
+
+def test_replay_diff_reports_frames_present_in_one_session_only():
+    from meta_reasoning.replay import ReplayFrame, ReplaySession
+
+    def frame(cycle: int, outcome: str) -> ReplayFrame:
+        return ReplayFrame(cycle=cycle, moves=["deduction"], entropy=0.0, premature_closure=0.0,
+                           strategy_repetition=0.0, constraint_violations=0, mutations=[],
+                           outcome=outcome, content_preview="")
+
+    short = ReplaySession(task="t", max_cycles=3, final_outcome="x", frames=[frame(1, "continued")])
+    long = ReplaySession(task="t", max_cycles=3, final_outcome="x",
+                         frames=[frame(1, "continued"), frame(2, "failed")])
+    assert "Cycle 2: only in other (failed)" in short.diff(long)
+    assert "Cycle 2: only in self (failed)" in long.diff(short)

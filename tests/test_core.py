@@ -3,8 +3,6 @@
 import json
 from typing import Any
 
-import pytest
-
 from meta_reasoning import (
     CognitiveController,
     CognitiveEngine,
@@ -18,7 +16,6 @@ from meta_reasoning import (
     compute_metrics,
     generate_mutations,
 )
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -209,7 +206,7 @@ class TestEngine:
 # Substrate output parsing
 # ---------------------------------------------------------------------------
 
-from meta_reasoning import Substrate  # noqa: E402
+from meta_reasoning import Substrate
 
 
 def _parse(payload: Any) -> StructuredOutput:

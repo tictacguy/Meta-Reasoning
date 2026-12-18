@@ -20,9 +20,9 @@ from dataclasses import dataclass, field
 
 from .controller import CognitiveController
 from .ledger import EpistemicLedger
+from .plugins import PluginRegistry
 from .substrate import LLMBackend, Substrate
 from .types import CognitiveMetrics, StructuredOutput
-from .plugins import PluginRegistry
 
 
 @dataclass

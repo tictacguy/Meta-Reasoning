@@ -5,11 +5,59 @@ Reasoning is not a property of the model:
 it is an emergent dynamic of external control.
 """
 
+# Feature 3 & 4: Benchmarking & Fingerprinting
+from .benchmark import (
+    BenchmarkResult,
+    CognitiveFingerprint,
+    benchmark_models,
+    fingerprint_from_result,
+)
+
+# Feature 9: CI/CD for Reasoning
+from .ci import (
+    CIReport,
+    CognitiveAssertionSpec,
+    CognitiveCI,
+    assert_max_closure,
+    assert_max_stall_rate,
+    assert_min_entropy,
+    assert_min_move_diversity,
+    assert_no_total_stall,
+)
 from .controller import CognitiveController
+
+# Feature 1: Reasoning Debugger
+from .debugger import BreakpointFn, DebugSnapshot, ReasoningDebugger
 from .engine import CognitiveEngine, CycleResult, EngineResult
+
+# Feature 7: Anti-Hallucination
+from .hallucination import HallucinationRisk, assess_hallucination_risk
 from .ledger import EpistemicLedger, FailureAtlas
 from .metrics import compute_metrics
 from .mutations import generate_mutations
+
+# Feature 8: Mutation Plugins
+from .plugins import MetricPlugin, MutationPlugin, PluginRegistry, get_default_registry
+
+# Feature 2: Reasoning Policies
+from .policies import PolicyRule, ReasoningPolicy, adversarial_policy, strict_diversity_policy
+
+# Feature 6: Deterministic Replay
+from .replay import ReplaySession, record_session
+
+# Feature 10: Reasoning Runtime
+from .runtime import (
+    DEFAULT_TRANSITIONS,
+    CognitiveState,
+    FailureType,
+    ForkResult,
+    ReasoningBudget,
+    ReasoningRuntime,
+    RuntimeFailure,
+    RuntimeResult,
+    StateSnapshot,
+    default_transition_policy,
+)
 from .substrate import LLMBackend, Substrate
 from .types import (
     CognitiveMetrics,
@@ -21,56 +69,7 @@ from .types import (
     StructuredOutput,
 )
 
-# Feature 1: Reasoning Debugger
-from .debugger import ReasoningDebugger, DebugSnapshot, BreakpointFn
-
-# Feature 2: Reasoning Policies
-from .policies import ReasoningPolicy, PolicyRule, strict_diversity_policy, adversarial_policy
-
-# Feature 3 & 4: Benchmarking & Fingerprinting
-from .benchmark import (
-    CognitiveFingerprint,
-    BenchmarkResult,
-    benchmark_models,
-    fingerprint_from_result,
-)
-
-# Feature 6: Deterministic Replay
-from .replay import ReplaySession, record_session
-
-# Feature 7: Anti-Hallucination
-from .hallucination import HallucinationRisk, assess_hallucination_risk
-
-# Feature 8: Mutation Plugins
-from .plugins import PluginRegistry, MutationPlugin, MetricPlugin, get_default_registry
-
-# Feature 9: CI/CD for Reasoning
-from .ci import (
-    CognitiveCI,
-    CIReport,
-    CognitiveAssertionSpec,
-    assert_min_entropy,
-    assert_max_stall_rate,
-    assert_max_closure,
-    assert_no_total_stall,
-    assert_min_move_diversity,
-)
-
-# Feature 10: Reasoning Runtime
-from .runtime import (
-    ReasoningRuntime,
-    RuntimeResult,
-    RuntimeFailure,
-    CognitiveState,
-    FailureType,
-    ReasoningBudget,
-    StateSnapshot,
-    ForkResult,
-    DEFAULT_TRANSITIONS,
-    default_transition_policy,
-)
-
-__all__ = [
+__all__ = [  # noqa: RUF022 (grouped by feature, not sorted)
     # Core
     "CognitiveController",
     "CognitiveEngine",

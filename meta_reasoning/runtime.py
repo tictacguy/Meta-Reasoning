@@ -17,27 +17,20 @@ The LLM does not choose to reflect. The runtime forces it.
 from __future__ import annotations
 
 import copy
-import json
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Callable
+from typing import Any
 
 from .controller import CognitiveController
-from .engine import CycleResult
 from .ledger import EpistemicLedger
-from .metrics import compute_metrics
-from .mutations import generate_mutations
 from .plugins import PluginRegistry
 from .substrate import LLMBackend, Substrate
 from .types import (
     CognitiveMetrics,
-    CognitiveMove,
-    LedgerEntry,
     Mutation,
-    MutationType,
     StructuredOutput,
 )
-
 
 # ---------------------------------------------------------------------------
 # Cognitive States
@@ -477,8 +470,8 @@ class ReasoningRuntime:
             state=self._state,
             cycle=self._controller.cycle,
             output=StructuredOutput(
-                content=last_entry.trace.moves[0].value if last_entry else "",
-                reasoning_trace=last_entry.trace if last_entry else None,
+                content=last_entry.trace.moves[0].value if last_entry.trace.moves else "",
+                reasoning_trace=last_entry.trace,
             ) if last_entry else None,
             metrics=last_entry.metrics if last_entry else None,
             mutations=self._controller.get_mutations(),
