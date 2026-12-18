@@ -12,8 +12,8 @@ This is the leap from "prompting" to cognitive infrastructure.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Callable
+from collections.abc import Callable
+from dataclasses import dataclass
 
 from .types import CognitiveMetrics, CognitiveMove, Mutation, MutationType
 
@@ -41,7 +41,7 @@ class ReasoningPolicy:
         self, name: str, description: str = ""
     ) -> Callable[[Callable[[CognitiveMetrics, int], list[Mutation]]], PolicyRule]:
         """Decorator to register a rule with an inline condition."""
-        def decorator(fn: Callable) -> PolicyRule:
+        def decorator(fn: Callable[[CognitiveMetrics, int], list[Mutation]]) -> PolicyRule:
             # fn should return (condition_bool, mutations_list) given (metrics, cycle)
             r = PolicyRule(name=name, condition=lambda m, c: bool(fn(m, c)), mutations=fn, description=description)
             self._rules.append(r)

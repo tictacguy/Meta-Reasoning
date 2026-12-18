@@ -43,7 +43,7 @@ def generate_mutations(metrics: CognitiveMetrics, cycle: int) -> list[Mutation]:
         mutations.append(Mutation(
             type=MutationType.FORCE_COMPRESSION,
             parameter=2,
-            reason=f"Strategy repetition, compress to break pattern",
+            reason="Strategy repetition, compress to break pattern",
         ))
 
     # Premature closure → require contradiction search

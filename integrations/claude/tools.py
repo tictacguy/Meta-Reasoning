@@ -13,22 +13,21 @@ Usage:
 
 from __future__ import annotations
 
-import json
+import os
+import sys
 from typing import Any
 
-import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core import (
-    tool_run_cognitive_loop,
     tool_analyze_metrics,
     tool_assess_hallucination,
     tool_fingerprint,
     tool_query_failures,
     tool_replay_diff,
     tool_run_ci,
+    tool_run_cognitive_loop,
     tool_run_runtime,
 )
-
 
 # ---------------------------------------------------------------------------
 # Tool definitions in Claude's native format
@@ -305,5 +304,5 @@ def execute_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         return {"error": f"Unknown tool: {name}", "available": list(_DISPATCH.keys())}
     try:
         return _DISPATCH[name](**arguments)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 (any tool failure is reported back to the model)
         return {"error": str(e), "error_type": type(e).__name__, "tool": name}

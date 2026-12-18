@@ -13,6 +13,7 @@ Designed to run in CI pipelines alongside unit tests.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from .benchmark import CognitiveFingerprint, fingerprint_from_result
@@ -74,7 +75,7 @@ class CognitiveCI:
 class CognitiveAssertionSpec:
     """Specification for a cognitive assertion."""
     name: str
-    check_fn: callable  # (CognitiveFingerprint, EngineResult) -> (bool, str)
+    check_fn: Callable[[CognitiveFingerprint, EngineResult], tuple[bool, str]]
 
     def check(self, fp: CognitiveFingerprint, result: EngineResult) -> tuple[bool, str]:
         return self.check_fn(fp, result)

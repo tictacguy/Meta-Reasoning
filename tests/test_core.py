@@ -19,7 +19,6 @@ from meta_reasoning import (
     generate_mutations,
 )
 
-
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
@@ -209,7 +208,7 @@ class TestEngine:
 # Substrate output parsing
 # ---------------------------------------------------------------------------
 
-from meta_reasoning import Substrate  # noqa: E402
+from meta_reasoning import Substrate
 
 
 def _parse(payload: Any) -> StructuredOutput:

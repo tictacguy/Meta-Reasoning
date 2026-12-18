@@ -84,7 +84,7 @@ def _pause_reason() -> str | None:
     if shutil.disk_usage(ROOT).free / 1024**3 < MIN_FREE_DISK_GB:
         return f"less than {MIN_FREE_DISK_GB:.0f} GB free on disk"
     try:
-        out = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True).stdout
+        out = subprocess.run(["pmset", "-g", "batt"], capture_output=True, text=True, check=False).stdout
     except FileNotFoundError:  # not macOS
         return None
     return "on battery" if "Battery Power" in out else None
@@ -136,7 +136,7 @@ def execute(cfg: dict, out_dir: Path) -> None:
                 samples, error = [asdict(s) for s in fut.result()], None
             except (ConnectionError, OSError):
                 raise  # infrastructure problem (e.g. Ollama down): stop, the run can be resumed
-            except Exception as e:  # a crash inside the method counts as a failed item
+            except Exception as e:  # noqa: BLE001 (a crash inside the method counts as a failed item)
                 samples, error = [], f"{type(e).__name__}: {e}"
             rec = {"run": run, "method": m, "item": it.id, "benchmark": it.benchmark,
                    "kind": it.kind, "gold": it.answer, "meta": it.meta,
@@ -231,8 +231,8 @@ def summarize(cfg: dict, out_dir: Path) -> dict:
         lines.append(f"| {method} | {rule_name} | {bench} | {v['n_items']} | {100 * v['acc_mean']:.1f} ± {100 * v['acc_std']:.1f}"
                      f" | {v['calls_per_item']:.2f} | {v['tokens_per_item']:.0f} | {v['output_tokens_per_item']:.0f}"
                      f" | {v['latency_per_item_s']:.1f} | {e} | {100 * v['crash_rate']:.0f} |")
-    lines += ["", "Paired difference vs reference, accuracy points, 95% bootstrap CI over items "
-              "(each item averaged over runs):", ""]
+    lines += ["", ("Paired difference vs reference, accuracy points, 95% bootstrap CI over items "
+                   "(each item averaged over runs):"), ""]
     for name, c in comps.items():
         lines.append(f"- {name}: {100 * c['delta']:+.1f} [{100 * c['ci95'][0]:+.1f}, {100 * c['ci95'][1]:+.1f}] (n={c['n']})")
     (out_dir / "summary.md").write_text("\n".join(lines) + "\n")

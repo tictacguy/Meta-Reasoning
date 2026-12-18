@@ -16,8 +16,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .types import CognitiveMove, LedgerEntry, MutationType
-
+from .types import CognitiveMove, LedgerEntry
 
 # ---------------------------------------------------------------------------
 # Feature 5: Failure Atlas

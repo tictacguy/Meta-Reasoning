@@ -10,12 +10,17 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from typing import Any, Protocol
+
+from pydantic import ValidationError
 
 from .errors import BackendError
 from .types import (
     CognitiveMove,
     Mutation,
+    ParseStatus,
+    ProtocolOutput,
     ReasoningTrace,
     StructuredOutput,
 )
@@ -98,13 +103,14 @@ class Substrate:
     @staticmethod
     def _parse(raw: dict[str, Any]) -> StructuredOutput:
         text = raw.get("content", "") or raw.get("text", "") or ""
-        try:
-            data = json.loads(text)
-        except json.JSONDecodeError:
-            data = None
-        if not isinstance(data, dict):
-            # Not a JSON object: keep the raw text as unstructured output.
-            return StructuredOutput(content=text, reasoning_trace=_default_trace(), raw=raw)
+        if not isinstance(text, str):
+            text = json.dumps(text, default=str) if isinstance(text, (dict, list)) else str(text)
+        data, exact = _find_protocol_object(text)
+        if data is None:
+            # No protocol object: keep the raw text as unstructured output.
+            return StructuredOutput(content=text, reasoning_trace=_default_trace(), raw=raw,
+                                    parse_status="unstructured")
+        status: ParseStatus = "parsed" if exact and _matches_protocol(data) else "repaired"
 
         trace = data.get("reasoning_trace")
         if not isinstance(trace, dict):
@@ -135,8 +141,65 @@ class Substrate:
         )
         content = data.get("content", text)
         if not isinstance(content, str):
-            content = json.dumps(content)
-        return StructuredOutput(content=content, reasoning_trace=parsed_trace, raw=raw)
+            content = json.dumps(content, default=str)
+        return StructuredOutput(content=content, reasoning_trace=parsed_trace, raw=raw,
+                                parse_status=status)
+
+
+_FENCE = re.compile(r"```(?:json|JSON)?\s*\n?(.*?)```", re.DOTALL)
+_MAX_SCAN = 64  # start positions tried when looking for an object inside other text
+_PROTOCOL_KEYS = ("content", "reasoning_trace")
+
+
+def _find_protocol_object(text: str) -> tuple[dict[str, Any] | None, bool]:
+    """Find the protocol JSON object in the model output.
+
+    Returns the object and whether it was the whole text. Models often wrap the object in a code
+    fence or add a sentence before or after it; an object found that way counts only if it has
+    one of the protocol keys, so stray JSON in prose is not mistaken for the answer.
+    """
+    try:
+        data = json.loads(text)
+    except ValueError:
+        data = None
+    if isinstance(data, dict):
+        return data, True
+    if data is not None:
+        return None, False  # valid JSON, but not an object
+
+    def usable(obj: Any) -> bool:
+        return isinstance(obj, dict) and any(k in obj for k in _PROTOCOL_KEYS)
+
+    for block in _FENCE.findall(text):
+        try:
+            obj = json.loads(block)
+        except ValueError:
+            continue
+        if usable(obj):
+            return obj, False
+
+    decoder = json.JSONDecoder()
+    start = text.find("{")
+    tries = 0
+    while start != -1 and tries < _MAX_SCAN:
+        tries += 1
+        try:
+            obj, _ = decoder.raw_decode(text, start)
+        except ValueError:
+            obj = None
+        if usable(obj):
+            return obj, False
+        start = text.find("{", start + 1)
+    return None, False
+
+
+def _matches_protocol(data: dict[str, Any]) -> bool:
+    """True when the object validates against the protocol schema as it is."""
+    try:
+        out = ProtocolOutput.model_validate(data)
+    except ValidationError:
+        return False
+    return bool(out.reasoning_trace.moves)
 
 
 def _default_trace() -> ReasoningTrace:
