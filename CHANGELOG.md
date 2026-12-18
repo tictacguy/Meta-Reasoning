@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.0.6] - 2026-12-18
+
 ### Changed
 - `openai` is no longer installed with the package, because the library itself never imports it. The OpenAI example needs the new extra: `pip install "meta-reasoning[openai]"`.
 - The license is declared as the SPDX expression `AGPL-3.0-or-later` (PEP 639), with `LICENSE` listed in `license-files`. The build needs setuptools 77 or later. (#8)
@@ -15,7 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `py.typed` marker, so type checkers use the package annotations.
 - `meta_reasoning.__version__`.
 - Tests on Python 3.10 to 3.13 and a package build check in CI. (#14)
-- A release workflow for PyPI Trusted Publishing, not active yet, and `SECURITY.md` with private vulnerability reporting. (#28)
+- A release workflow that publishes to PyPI with Trusted Publishing after an approval in the `pypi` environment, and `SECURITY.md` with private vulnerability reporting. (#28)
 - Tests for the runtime, debugger, benchmark and hallucination modules. (#29)
 - `MetaReasoningError` and `BackendError`, and a versioning and deprecation policy in `docs/versioning.md`. (#19)
 - `OpenAICompatibleBackend`, a backend for any server that implements the OpenAI chat completions API, written with the standard library only. Plain `http://` is refused for hosts other than localhost unless `allow_insecure_http=True`, and the API key is kept out of `repr()`, errors and logs. (#20)
@@ -36,3 +38,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The runtime snapshot no longer fails when the last trace has no moves. (#16)
 - `Substrate` no longer crashes when the model returns JSON that is not an object, a trace given as a list, unknown move labels, or invalid numbers. Unknown moves are logged as warnings and the output falls back to a default trace. (#12)
 - `Substrate` no longer raises `TypeError` when a backend returns non-string content. (#18)
+
+[Unreleased]: https://github.com/tictacguy/MetaReasoning/compare/v0.0.6...HEAD
+[0.0.6]: https://github.com/tictacguy/MetaReasoning/compare/v0.0.5...v0.0.6
