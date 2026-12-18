@@ -24,6 +24,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `ruff` and `mypy --strict` run in CI and must pass. (#16)
 - `StructuredOutput.parse_status`: `parsed`, `repaired` or `unstructured`, to see how each model output was read. (#18)
 - `protocol_json_schema()` and `ProtocolOutput`: the output protocol as a JSON Schema, for servers that accept a response schema. (#18)
+- `meta_reasoning.agent`: a supervisor for agent loops. After each step it decides whether to continue, retry, finish, stop or escalate, from observable signals only: tool calls and their arguments, tool errors, proposed answers, tokens and time. Limits on steps, tokens and time always end the run. (#38)
 - CI measures test coverage of the package and fails below 84%, and runs the mock example on every Python version. (#22)
 
 ### Fixed
