@@ -30,6 +30,12 @@ class Tool:
     ``timeout`` bounds how long the loop waits for the function. A function that runs past it
     keeps running in its background thread until it returns, so tools should also bound their
     own work (for example with timeouts on network calls).
+
+    ``dangerous`` tools run only when the loop's ``approve`` callback accepts the call; without
+    a callback they are refused. It is False by default for tools defined this way, because the
+    caller wrote the function and chose to hand it to the agent. Tools that come from outside
+    the program, such as MCP servers (see ``meta_reasoning.agent.mcp``), are dangerous by
+    default.
     """
 
     name: str
@@ -38,6 +44,7 @@ class Tool:
     parameters: Mapping[str, Any] = field(
         default_factory=lambda: {"type": "object", "properties": {}})
     timeout: float = 30.0
+    dangerous: bool = False
 
     def __post_init__(self) -> None:
         if not _NAME.match(self.name):

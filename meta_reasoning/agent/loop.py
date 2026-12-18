@@ -10,7 +10,10 @@ Hooks let the caller watch or adjust the run:
 - ``before_step(messages)`` is called before each model call and may append messages;
 - ``after_step(step, decision)`` is called after each decision, for logs or traces;
 - ``on_escalate(request)`` is called on ``ESCALATE``. It returns guidance to add to the
-  conversation (from a person or a stronger model), or None to end the run.
+  conversation (from a person or a stronger model), or None to end the run;
+- ``approve(call)`` is called before each call to a ``dangerous`` tool and returns True to
+  allow it. Without it, dangerous tools are refused. A refused call is reported to the model
+  and counts as a failed tool call for the supervisor.
 
 Each decision is also logged on the ``meta_reasoning.agent`` logger, with structured fields
 under the ``meta_reasoning`` attribute of the log record and no prompt or tool content.
@@ -138,6 +141,7 @@ class AgentLoop:
         before_step: Callable[[Messages], None] | None = None,
         after_step: Callable[[Step, Decision], None] | None = None,
         on_escalate: Callable[[EscalationRequest], str | None] | None = None,
+        approve: Callable[[ToolCall], bool] | None = None,
         max_output_chars: int = 4000,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
@@ -152,6 +156,7 @@ class AgentLoop:
         self._before_step = before_step
         self._after_step = after_step
         self._on_escalate = on_escalate
+        self._approve = approve
         self._max_output_chars = max_output_chars
         self._clock = clock
 
@@ -222,12 +227,26 @@ class AgentLoop:
             elif not isinstance(args, dict):
                 r = ToolResult(ToolCall(name, {}), ok=False,
                                output="the arguments are not a JSON object")
+            elif tool.dangerous and not self._approved(ToolCall(name, args)):
+                r = ToolResult(ToolCall(name, args), ok=False,
+                               output=f"the call to {name!r} was not approved")
             else:
                 r = run_tool(tool, args, self._max_output_chars)
             results.append(r)
             tool_messages.append({"role": "tool", "tool_call_id": str(c.get("id", "")),
                                   "content": r.output})
         return results, tool_messages
+
+    def _approved(self, call: ToolCall) -> bool:
+        """Ask the approval callback. No callback, or a callback that fails, means no."""
+        if self._approve is None:
+            return False
+        try:
+            return self._approve(call) is True
+        except Exception:  # a broken approver must not let the call through
+            logger.warning("approval callback failed for %r; the call is refused", call.name,
+                           exc_info=True)
+            return False
 
 
 def _assistant_message(content: str, calls: list[dict[str, Any]]) -> dict[str, Any]:

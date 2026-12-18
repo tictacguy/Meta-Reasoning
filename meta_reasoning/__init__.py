@@ -8,7 +8,7 @@ it is an emergent dynamic of external control.
 from importlib.metadata import PackageNotFoundError, version
 
 from .controller import CognitiveController
-from .errors import BackendError, MetaReasoningError
+from .errors import BackendError, MCPToolError, MetaReasoningError
 from .providers import OpenAICompatibleBackend, RetryingBackend
 from .usage import TokenUsage
 from .engine import CognitiveEngine, CycleResult, EngineResult
@@ -85,6 +85,7 @@ __all__ = [
     # Errors
     "MetaReasoningError",
     "BackendError",
+    "MCPToolError",
     # Backends and usage
     "OpenAICompatibleBackend",
     "RetryingBackend",
