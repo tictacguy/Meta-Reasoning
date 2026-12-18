@@ -22,6 +22,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `TokenUsage` on each `CycleResult` and on `EngineResult`, and `CognitiveEngine(max_tokens=...)`, a token budget that ends the run with `final_outcome == "budget_exhausted"`. (#20)
 - `meta_reasoning.agent`: a supervisor for agent loops. After each step it decides whether to continue, retry, finish, stop or escalate, from observable signals only: tool calls and their arguments, tool errors, proposed answers, tokens and time. Limits on steps, tokens and time always end the run. (#38)
 - `AgentLoop`, a tool-calling agent loop run by that supervisor, with `before_step`, `after_step` and `on_escalate` hooks. `Tool` declares a function the model may call; only declared tools run, each with a timeout and a cap on output length. `OpenAICompatibleBackend.chat()` and `RetryingBackend.chat()` send tool definitions and return tool calls. (#40)
+- Agent runs can be exported as JSON with `AgentResult.to_dict()` and `save()`: outcome, totals, policy, and each step with its tool calls, timing and decision. Content (task, answer, tool arguments and outputs) is left out unless `include_content=True`. Each decision is also logged on the `meta_reasoning.agent` logger with structured fields and no content. (#21)
 
 ### Fixed
 - `Substrate` no longer crashes when the model returns JSON that is not an object, a trace given as a list, unknown move labels, or invalid numbers. Unknown moves are logged as warnings and the output falls back to a default trace. (#12)
