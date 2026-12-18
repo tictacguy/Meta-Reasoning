@@ -11,11 +11,10 @@ Not a closed framework, but a cognitive ecosystem.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable
 
 from .types import CognitiveMetrics, Mutation, ReasoningTrace
-
 
 # ---------------------------------------------------------------------------
 # Plugin types

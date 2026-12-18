@@ -12,9 +12,7 @@ import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from .engine import CognitiveEngine, CycleResult, EngineResult
-from .substrate import LLMBackend
-from .types import CognitiveMove
+from .engine import EngineResult
 
 
 @dataclass
@@ -59,11 +57,11 @@ class ReplaySession:
         for i in range(max_len):
             a = self.frames[i] if i < len(self.frames) else None
             b = other.frames[i] if i < len(other.frames) else None
-            if a is None:
+            if a is None and b is not None:
                 diffs.append(f"Cycle {i+1}: only in other ({b.outcome})")
-            elif b is None:
+            elif b is None and a is not None:
                 diffs.append(f"Cycle {i+1}: only in self ({a.outcome})")
-            else:
+            elif a is not None and b is not None:
                 if a.moves != b.moves:
                     diffs.append(f"Cycle {i+1} moves: {a.moves} vs {b.moves}")
                 if a.outcome != b.outcome:
