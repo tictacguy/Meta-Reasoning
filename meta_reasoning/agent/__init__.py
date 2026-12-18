@@ -5,6 +5,7 @@ what it proposes as an answer, what it spends) and decides whether to continue, 
 stop or ask for help.
 """
 
+from .loop import AgentLoop, AgentResult, EscalationRequest, ToolCallingBackend
 from .supervision import (
     Action,
     Decision,
@@ -14,13 +15,20 @@ from .supervision import (
     ToolCall,
     ToolResult,
 )
+from .tools import Tool, run_tool
 
 __all__ = [
     "Action",
+    "AgentLoop",
+    "AgentResult",
     "Decision",
+    "EscalationRequest",
     "Step",
     "SupervisionPolicy",
     "Supervisor",
+    "Tool",
     "ToolCall",
+    "ToolCallingBackend",
     "ToolResult",
+    "run_tool",
 ]

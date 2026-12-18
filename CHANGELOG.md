@@ -25,6 +25,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `StructuredOutput.parse_status`: `parsed`, `repaired` or `unstructured`, to see how each model output was read. (#18)
 - `protocol_json_schema()` and `ProtocolOutput`: the output protocol as a JSON Schema, for servers that accept a response schema. (#18)
 - `meta_reasoning.agent`: a supervisor for agent loops. After each step it decides whether to continue, retry, finish, stop or escalate, from observable signals only: tool calls and their arguments, tool errors, proposed answers, tokens and time. Limits on steps, tokens and time always end the run. (#38)
+- `AgentLoop`, a tool-calling agent loop run by that supervisor, with `before_step`, `after_step` and `on_escalate` hooks. `Tool` declares a function the model may call; only declared tools run, each with a timeout and a cap on output length. `OpenAICompatibleBackend.chat()` and `RetryingBackend.chat()` send tool definitions and return tool calls. (#40)
 - CI measures test coverage of the package and fails below 84%, and runs the mock example on every Python version. (#22)
 
 ### Fixed
