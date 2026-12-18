@@ -5,6 +5,8 @@ Reasoning is not a property of the model:
 it is an emergent dynamic of external control.
 """
 
+from importlib.metadata import PackageNotFoundError, version
+
 from .controller import CognitiveController
 from .engine import CognitiveEngine, CycleResult, EngineResult
 from .ledger import EpistemicLedger, FailureAtlas
@@ -70,7 +72,13 @@ from .runtime import (
     default_transition_policy,
 )
 
+try:
+    __version__ = version("meta-reasoning")
+except PackageNotFoundError:  # running from a source tree that is not installed
+    __version__ = "0.0.0+unknown"
+
 __all__ = [
+    "__version__",
     # Core
     "CognitiveController",
     "CognitiveEngine",

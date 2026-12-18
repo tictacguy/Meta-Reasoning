@@ -255,3 +255,19 @@ def test_parse_tolerates_bad_numbers_and_content_types():
     assert out.reasoning_trace.depth == 1
     assert out.reasoning_trace.confidence_markers == 0
     assert out.reasoning_trace.moves == [CognitiveMove.ASSUMPTION]
+
+
+# ---------------------------------------------------------------------------
+# Packaging
+# ---------------------------------------------------------------------------
+
+def test_version_is_exposed():
+    import meta_reasoning
+
+    assert isinstance(meta_reasoning.__version__, str) and meta_reasoning.__version__
+
+
+def test_py_typed_marker_is_present():
+    from importlib.resources import files
+
+    assert files("meta_reasoning").joinpath("py.typed").is_file()
