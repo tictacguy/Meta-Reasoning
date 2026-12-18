@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "meta-reasoning"
-version = "0.0.5"
-description = "Reasoning is not a property of the model: it is an emergent dynamic of external control."
+version = "0.0.6"
+description = "An external controller for LLM reasoning and agent loops: it watches each step, corrects it, and decides when to stop, retry, ask for help or use a tool."
 readme = "README.md"
 license = "AGPL-3.0-or-later"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{name = "Tommaso Bredariol"}]
-keywords = ["llm", "reasoning", "cognitive-control", "meta-reasoning", "ai"]
+keywords = ["llm", "reasoning", "cognitive-control", "meta-reasoning", "agents", "mcp"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
@@ -31,6 +31,7 @@ dev = ["pytest>=7.0", "hypothesis>=6.0", "mypy>=1.0", "ruff>=0.4", "mcp>=2,<3"]
 Homepage = "https://tictacguy.github.io/MetaReasoning/"
 Repository = "https://github.com/tictacguy/MetaReasoning"
 Issues = "https://github.com/tictacguy/MetaReasoning/issues"
+Changelog = "https://github.com/tictacguy/MetaReasoning/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 include = ["meta_reasoning*"]

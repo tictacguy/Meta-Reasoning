@@ -1,7 +1,6 @@
 # Publishes to PyPI with Trusted Publishing when a GitHub release is published.
-# Not active until the maintainer has (1) created the "pypi" environment with a
-# required reviewer and (2) registered this workflow as a trusted publisher on PyPI.
-# Without (2), the publish step fails and nothing is uploaded.
+# The upload waits for a maintainer's approval in the "pypi" environment, which only
+# accepts deployments from tags matching v*. No API token is stored in the repository.
 name: release
 
 on:
