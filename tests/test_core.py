@@ -287,3 +287,19 @@ def test_backend_returning_a_non_dict_is_an_error():
 
     with pytest.raises(BackendError, match="expected a dict"):
         Substrate(Wrong()).generate(task="t")
+
+
+# ---------------------------------------------------------------------------
+# Packaging
+# ---------------------------------------------------------------------------
+
+def test_version_is_exposed():
+    import meta_reasoning
+
+    assert isinstance(meta_reasoning.__version__, str) and meta_reasoning.__version__
+
+
+def test_py_typed_marker_is_present():
+    from importlib.resources import files
+
+    assert files("meta_reasoning").joinpath("py.typed").is_file()

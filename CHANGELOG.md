@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [semantic versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Changed
+- `openai` is no longer installed with the package, because the library itself never imports it. The OpenAI example needs the new extra: `pip install "meta-reasoning[openai]"`.
+- The license is declared as the SPDX expression `AGPL-3.0-or-later` (PEP 639), with `LICENSE` listed in `license-files`. The build needs setuptools 77 or later. (#8)
+- Exceptions raised by a backend reach the caller as `BackendError`, with the original exception as `__cause__`. Code that caught the backend's own exception types around `engine.run()` should catch `BackendError` instead. (#19)
+
+### Added
+- `py.typed` marker, so type checkers use the package annotations.
+- `meta_reasoning.__version__`.
+- Tests on Python 3.10 to 3.13 and a package build check in CI. (#14)
+- A release workflow for PyPI Trusted Publishing, not active yet, and `SECURITY.md` with private vulnerability reporting. (#28)
+- Tests for the runtime, debugger, benchmark and hallucination modules. (#29)
+- `MetaReasoningError` and `BackendError`, and a versioning and deprecation policy in `docs/versioning.md`. (#19)
+
+### Fixed
+- `Substrate` no longer crashes when the model returns JSON that is not an object, a trace given as a list, unknown move labels, or invalid numbers. Unknown moves are logged as warnings and the output falls back to a default trace. (#12)
