@@ -69,8 +69,11 @@ from .types import (
     LedgerEntry,
     Mutation,
     MutationType,
+    ParseStatus,
+    ProtocolOutput,
     ReasoningTrace,
     StructuredOutput,
+    protocol_json_schema,
 )
 from .usage import TokenUsage
 
@@ -102,6 +105,9 @@ __all__ = [  # noqa: RUF022 (grouped by feature, not sorted)
     "MutationType",
     "ReasoningTrace",
     "StructuredOutput",
+    "ParseStatus",
+    "ProtocolOutput",
+    "protocol_json_schema",
     "Substrate",
     "compute_metrics",
     "generate_mutations",
