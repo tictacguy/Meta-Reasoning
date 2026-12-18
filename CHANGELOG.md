@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 - `openai` is no longer installed with the package, because the library itself never imports it. The OpenAI example needs the new extra: `pip install "meta-reasoning[openai]"`.
 - The license is declared as the SPDX expression `AGPL-3.0-or-later` (PEP 639), with `LICENSE` listed in `license-files`. The build needs setuptools 77 or later. (#8)
+- Exceptions raised by a backend reach the caller as `BackendError`, with the original exception as `__cause__`. Code that caught the backend's own exception types around `engine.run()` should catch `BackendError` instead. (#19)
 - The parser finds the protocol object when the model wraps it in a code fence or adds text before or after it. Before, such output was treated as unstructured and the controller received a default trace. Runs on the same model can therefore produce different traces than with 0.0.5. (#18)
 
 ### Added
@@ -16,6 +17,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Tests on Python 3.10 to 3.13 and a package build check in CI. (#14)
 - A release workflow for PyPI Trusted Publishing, not active yet, and `SECURITY.md` with private vulnerability reporting. (#28)
 - Tests for the runtime, debugger, benchmark and hallucination modules. (#29)
+- `MetaReasoningError` and `BackendError`, and a versioning and deprecation policy in `docs/versioning.md`. (#19)
+- `OpenAICompatibleBackend`, a backend for any server that implements the OpenAI chat completions API, written with the standard library only. Plain `http://` is refused for hosts other than localhost unless `allow_insecure_http=True`, and the API key is kept out of `repr()`, errors and logs. (#20)
+- `RetryingBackend`, which retries timeouts, connection errors and HTTP 408, 409, 429, 500, 502, 503 and 504 with exponential backoff. (#20)
+- `TokenUsage` on each `CycleResult` and on `EngineResult`, and `CognitiveEngine(max_tokens=...)`, a token budget that ends the run with `final_outcome == "budget_exhausted"`. (#20)
 - `StructuredOutput.parse_status`: `parsed`, `repaired` or `unstructured`, to see how each model output was read. (#18)
 - `protocol_json_schema()` and `ProtocolOutput`: the output protocol as a JSON Schema, for servers that accept a response schema. (#18)
 

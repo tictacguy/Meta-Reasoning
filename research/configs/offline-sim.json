@@ -1,0 +1,55 @@
+{
+  "name": "offline-sim",
+  "_note": "Pipeline check with the simulated backend. The accuracy numbers only reflect p_correct and say nothing about any model.",
+  "backend": {
+    "type": "simulated",
+    "p_correct": 0.6
+  },
+  "benchmarks": {
+    "gsm8k": 20,
+    "math500": 20,
+    "bbh": 20,
+    "aime2025": 10
+  },
+  "subset_seed": 0,
+  "runs": 3,
+  "workers": 4,
+  "methods": {
+    "cot": 8,
+    "json": 1,
+    "engine": 6,
+    "engine_nomut": 6
+  },
+  "rules": {
+    "cot": [
+      "first",
+      "vote@3",
+      "vote@6",
+      "vote@8",
+      "stop2@8"
+    ],
+    "json": [
+      "first"
+    ],
+    "engine": [
+      "first",
+      "last",
+      "vote@6",
+      "stop2@6"
+    ],
+    "engine_nomut": [
+      "first",
+      "last",
+      "vote@6",
+      "stop2@6"
+    ]
+  },
+  "reference": [
+    "cot",
+    "first"
+  ],
+  "assumed_output_tokens_per_call": {
+    "default": 300
+  },
+  "measured_output_tokens_per_s": 50
+}

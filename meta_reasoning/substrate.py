@@ -15,6 +15,7 @@ from typing import Any, Protocol
 
 from pydantic import ValidationError
 
+from .errors import BackendError
 from .types import (
     CognitiveMove,
     Mutation,
@@ -78,7 +79,16 @@ class Substrate:
         user_content = f"{constraint_block}\n\nTask: {task}" if constraint_block else f"Task: {task}"
         messages.append({"role": "user", "content": user_content})
 
-        raw = self._backend.generate(messages)
+        try:
+            raw = self._backend.generate(messages)
+        except BackendError:
+            raise
+        except Exception as e:
+            raise BackendError(f"backend {type(self._backend).__name__} failed: {e}") from e
+        if not isinstance(raw, dict):
+            raise BackendError(
+                f"backend {type(self._backend).__name__} returned {type(raw).__name__}, expected a dict"
+            )
         return self._parse(raw)
 
     @staticmethod

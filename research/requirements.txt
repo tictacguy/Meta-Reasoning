@@ -1,0 +1,3 @@
+# Extra dependencies for the evaluation harness (not needed by the library).
+certifi>=2024.2.2
+math-verify>=0.9.0
