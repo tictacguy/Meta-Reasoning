@@ -9,7 +9,7 @@ observable, measurable instrumentation units.
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -44,11 +44,34 @@ class ReasoningTrace(BaseModel):
     abstraction_level: str = Field(description="low | medium | high")
 
 
+ParseStatus = Literal["parsed", "repaired", "unstructured"]
+
+
+class ProtocolOutput(BaseModel):
+    """The JSON object the model is asked to return. See ``protocol_json_schema()``."""
+    content: str
+    reasoning_trace: ReasoningTrace
+
+
+def protocol_json_schema() -> dict[str, Any]:
+    """JSON Schema of the model output protocol, for servers that accept a response schema."""
+    return ProtocolOutput.model_json_schema()
+
+
 class StructuredOutput(BaseModel):
     """Every LLM response MUST conform to this protocol."""
     content: str
     reasoning_trace: ReasoningTrace
     raw: dict[str, Any] | None = Field(default=None, description="Original LLM response payload")
+    parse_status: ParseStatus | None = Field(
+        default=None,
+        description=(
+            "How the model output was read: 'parsed' (the whole text is a JSON object that "
+            "matches the protocol), 'repaired' (the object had to be found inside other text, "
+            "or some fields were invalid and replaced), 'unstructured' (no protocol object; the "
+            "text is kept as content). None when the output was not produced by the parser."
+        ),
+    )
 
 
 # ---------------------------------------------------------------------------

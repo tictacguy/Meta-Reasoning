@@ -7,8 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 - `openai` is no longer installed with the package, because the library itself never imports it. The OpenAI example needs the new extra: `pip install "meta-reasoning[openai]"`.
-
 - The license is declared as the SPDX expression `AGPL-3.0-or-later` (PEP 639), with `LICENSE` listed in `license-files`. The build needs setuptools 77 or later. (#8)
+- The parser finds the protocol object when the model wraps it in a code fence or adds text before or after it. Before, such output was treated as unstructured and the controller received a default trace. Runs on the same model can therefore produce different traces than with 0.0.5. (#18)
 
 ### Added
 - `py.typed` marker, so type checkers use the package annotations.
@@ -16,6 +16,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Tests on Python 3.10 to 3.13 and a package build check in CI. (#14)
 - A release workflow for PyPI Trusted Publishing, not active yet, and `SECURITY.md` with private vulnerability reporting. (#28)
 - Tests for the runtime, debugger, benchmark and hallucination modules. (#29)
+- `StructuredOutput.parse_status`: `parsed`, `repaired` or `unstructured`, to see how each model output was read. (#18)
+- `protocol_json_schema()` and `ProtocolOutput`: the output protocol as a JSON Schema, for servers that accept a response schema. (#18)
 
 ### Fixed
 - `Substrate` no longer crashes when the model returns JSON that is not an object, a trace given as a list, unknown move labels, or invalid numbers. Unknown moves are logged as warnings and the output falls back to a default trace. (#12)
+- `Substrate` no longer raises `TypeError` when a backend returns non-string content. (#18)

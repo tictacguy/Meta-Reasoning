@@ -19,8 +19,11 @@ from .types import (
     LedgerEntry,
     Mutation,
     MutationType,
+    ParseStatus,
+    ProtocolOutput,
     ReasoningTrace,
     StructuredOutput,
+    protocol_json_schema,
 )
 
 # Feature 1: Reasoning Debugger
@@ -93,6 +96,9 @@ __all__ = [
     "MutationType",
     "ReasoningTrace",
     "StructuredOutput",
+    "ParseStatus",
+    "ProtocolOutput",
+    "protocol_json_schema",
     "Substrate",
     "compute_metrics",
     "generate_mutations",

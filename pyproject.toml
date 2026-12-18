@@ -24,7 +24,7 @@ dependencies = [
 
 [project.optional-dependencies]
 openai = ["openai>=1.0"]
-dev = ["pytest>=7.0", "mypy>=1.0", "ruff>=0.4"]
+dev = ["pytest>=7.0", "hypothesis>=6.0", "mypy>=1.0", "ruff>=0.4"]
 
 [project.urls]
 Homepage = "https://tictacguy.github.io/MetaReasoning/"
