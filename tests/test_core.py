@@ -203,3 +203,55 @@ class TestEngine:
         engine = CognitiveEngine(backend=MockBackend(), max_cycles=3)
         engine.run("Test task")
         assert engine.ledger.size > 0
+
+
+# ---------------------------------------------------------------------------
+# Substrate output parsing
+# ---------------------------------------------------------------------------
+
+from meta_reasoning import Substrate  # noqa: E402
+
+
+def _parse(payload: Any) -> StructuredOutput:
+    text = payload if isinstance(payload, str) else json.dumps(payload)
+    return Substrate._parse({"content": text})
+
+
+def test_parse_valid_output():
+    out = _parse({"content": "42", "reasoning_trace": {
+        "moves": ["deduction", "analogy"], "depth": 2, "confidence_markers": 1,
+        "abstraction_level": "medium"}})
+    assert out.content == "42"
+    assert out.reasoning_trace.moves == [CognitiveMove.DEDUCTION, CognitiveMove.ANALOGY]
+    assert out.reasoning_trace.depth == 2
+
+
+def test_parse_trace_given_as_list_does_not_crash(caplog):
+    with caplog.at_level("WARNING"):
+        out = _parse({"content": "42", "reasoning_trace": [{"moves": ["deduction"]}]})
+    assert out.content == "42"
+    assert out.reasoning_trace.moves == [CognitiveMove.ASSUMPTION]
+    assert "not a JSON object" in caplog.text
+
+
+def test_parse_warns_about_moves_outside_taxonomy(caplog):
+    with caplog.at_level("WARNING"):
+        out = _parse({"content": "x", "reasoning_trace": {
+            "moves": ["deduction", "Quadratic Formula", {"bad": 1}], "depth": 1}})
+    assert out.reasoning_trace.moves == [CognitiveMove.DEDUCTION]
+    assert "Quadratic Formula" in caplog.text
+
+
+def test_parse_non_object_json_is_unstructured():
+    out = _parse("[1, 2, 3]")
+    assert out.content == "[1, 2, 3]"
+    assert out.reasoning_trace.moves == [CognitiveMove.ASSUMPTION]
+
+
+def test_parse_tolerates_bad_numbers_and_content_types():
+    out = _parse({"content": {"answer": 3}, "reasoning_trace": {
+        "moves": "deduction", "depth": "deep", "confidence_markers": -2}})
+    assert json.loads(out.content) == {"answer": 3}
+    assert out.reasoning_trace.depth == 1
+    assert out.reasoning_trace.confidence_markers == 0
+    assert out.reasoning_trace.moves == [CognitiveMove.ASSUMPTION]
