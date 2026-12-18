@@ -5,6 +5,8 @@ Reasoning is not a property of the model:
 it is an emergent dynamic of external control.
 """
 
+from importlib.metadata import PackageNotFoundError, version
+
 # Feature 3 & 4: Benchmarking & Fingerprinting
 from .benchmark import (
     BenchmarkResult,
@@ -29,6 +31,7 @@ from .controller import CognitiveController
 # Feature 1: Reasoning Debugger
 from .debugger import BreakpointFn, DebugSnapshot, ReasoningDebugger
 from .engine import CognitiveEngine, CycleResult, EngineResult
+from .errors import BackendError, MetaReasoningError
 
 # Feature 7: Anti-Hallucination
 from .hallucination import HallucinationRisk, assess_hallucination_risk
@@ -69,7 +72,16 @@ from .types import (
     StructuredOutput,
 )
 
+try:
+    __version__ = version("meta-reasoning")
+except PackageNotFoundError:  # running from a source tree that is not installed
+    __version__ = "0.0.0+unknown"
+
 __all__ = [  # noqa: RUF022 (grouped by feature, not sorted)
+    "__version__",
+    # Errors
+    "MetaReasoningError",
+    "BackendError",
     # Core
     "CognitiveController",
     "CognitiveEngine",
