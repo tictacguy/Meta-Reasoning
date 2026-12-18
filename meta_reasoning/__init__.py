@@ -31,7 +31,7 @@ from .controller import CognitiveController
 # Feature 1: Reasoning Debugger
 from .debugger import BreakpointFn, DebugSnapshot, ReasoningDebugger
 from .engine import CognitiveEngine, CycleResult, EngineResult
-from .errors import BackendError, MetaReasoningError
+from .errors import BackendError, MCPToolError, MetaReasoningError
 
 # Feature 7: Anti-Hallucination
 from .hallucination import HallucinationRisk, assess_hallucination_risk
@@ -87,6 +87,7 @@ __all__ = [  # noqa: RUF022 (grouped by feature, not sorted)
     # Errors
     "MetaReasoningError",
     "BackendError",
+    "MCPToolError",
     # Backends and usage
     "OpenAICompatibleBackend",
     "RetryingBackend",

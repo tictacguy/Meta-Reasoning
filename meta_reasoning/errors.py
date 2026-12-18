@@ -22,3 +22,6 @@ class BackendError(MetaReasoningError):
         super().__init__(message)
         self.retryable = retryable
 
+
+class MCPToolError(MetaReasoningError):
+    """An MCP tool failed, asked for input, or was called after its server was closed."""
