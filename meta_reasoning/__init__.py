@@ -1,7 +1,7 @@
 """
 Meta-Reasoning SDK
 
-Reasoning is not a property of the model —
+Reasoning is not a property of the model:
 it is an emergent dynamic of external control.
 """
 

@@ -75,11 +75,11 @@ result = plugin.execute("analyze_metrics", {
 # OpenClaw asks: "How do I evaluate a model?"
 chain = plugin.plan_chain("evaluate_model")
 for step in chain:
-    print(f"  Step {step['step']}: {step['capability']} — {step['reason']}")
+    print(f"  Step {step['step']}: {step['capability']}: {step['reason']}")
 
-# Step 1: run_cognitive_loop — Generate cognitive trajectory
-# Step 2: fingerprint_model — Build behavioral profile
-# Step 3: query_failures — Map failure patterns
+# Step 1: run_cognitive_loop: Generate cognitive trajectory
+# Step 2: fingerprint_model: Build behavioral profile
+# Step 3: query_failures: Map failure patterns
 
 # Execute the chain
 for step in chain:

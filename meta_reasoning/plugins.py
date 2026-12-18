@@ -6,7 +6,7 @@ An open ecosystem where the community can define:
 - New cognitive constraints
 - New metrics
 
-Not a closed framework — a cognitive ecosystem.
+Not a closed framework, but a cognitive ecosystem.
 """
 
 from __future__ import annotations

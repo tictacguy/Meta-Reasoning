@@ -16,7 +16,7 @@ try:
 except ValueError as e:
     print(f"\nRuntime ValueError: {e}")
 
-# 3. Querying failures — the system handles empty results gracefully
+# 3. Querying failures: the system handles empty results gracefully
 result = api.query_failures(QueryFailuresInput(
     task="trivial task",
     max_cycles=2,

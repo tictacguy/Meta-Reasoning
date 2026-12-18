@@ -2,7 +2,7 @@
 Formal types for the Meta-Reasoning SDK.
 
 Defines the finite alphabet of cognitive moves, structured output protocol,
-and mutation operators. These are not psychological categories — they are
+and mutation operators. These are not psychological categories. They are
 observable, measurable instrumentation units.
 """
 
@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 
 
 # ---------------------------------------------------------------------------
-# 1. Cognitive Move Taxonomy — the finite alphabet
+# 1. Cognitive Move Taxonomy: the finite alphabet
 # ---------------------------------------------------------------------------
 
 class CognitiveMove(str, Enum):
@@ -32,7 +32,7 @@ class CognitiveMove(str, Enum):
 
 
 # ---------------------------------------------------------------------------
-# 2. Structured Output Protocol — making reasoning observable
+# 2. Structured Output Protocol: making reasoning observable
 # ---------------------------------------------------------------------------
 
 class ReasoningTrace(BaseModel):
@@ -52,7 +52,7 @@ class StructuredOutput(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# 3. Mutation Operators — formal cognitive constraints
+# 3. Mutation Operators: formal cognitive constraints
 # ---------------------------------------------------------------------------
 
 class MutationType(str, Enum):
@@ -90,7 +90,7 @@ class Mutation(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# 4. Cognitive Metrics Snapshot — what the controller observes
+# 4. Cognitive Metrics Snapshot: what the controller observes
 # ---------------------------------------------------------------------------
 
 class CognitiveMetrics(BaseModel):
@@ -104,12 +104,12 @@ class CognitiveMetrics(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# 5. Ledger Entry — what gets recorded in epistemic memory
+# 5. Ledger Entry: what gets recorded in epistemic memory
 # ---------------------------------------------------------------------------
 
 class LedgerEntry(BaseModel):
     """A single record in the Epistemic Ledger.
-    Not content — cognitive trajectory."""
+    Not content, but cognitive trajectory."""
     cycle: int
     trace: ReasoningTrace
     metrics: CognitiveMetrics

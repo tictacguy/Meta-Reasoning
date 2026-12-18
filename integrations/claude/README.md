@@ -78,9 +78,9 @@ print(f"Stall rate: {fp['stall_rate']}, Preferred: {fp['dominant_moves']}")
 ## Tool Responses
 
 All responses are:
-- **Deterministic** — same inputs produce same outputs (with mock backend)
-- **Structured** — pure JSON, no natural language unless in `content` fields
-- **Machine-readable** — errors return `{"error": "...", "error_type": "...", "tool": "..."}`
+- **Deterministic**: same inputs produce same outputs (with mock backend)
+- **Structured**: pure JSON, no natural language unless in `content` fields
+- **Machine-readable**: errors return `{"error": "...", "error_type": "...", "tool": "..."}`
 
 ## Error Handling
 

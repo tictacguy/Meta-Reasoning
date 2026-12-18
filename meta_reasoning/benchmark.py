@@ -3,7 +3,7 @@ Cognitive Benchmarking & Fingerprinting.
 
 Feature 3: Run the same controller on different models and compare
            rigidity, diversity, constraint response, improvisation.
-Feature 4: Generate a cognitive fingerprint — a profile of how a model
+Feature 4: Generate a cognitive fingerprint, a profile of how a model
            reasons under pressure.
 """
 
@@ -23,7 +23,7 @@ from .types import CognitiveMetrics, CognitiveMove
 
 @dataclass
 class CognitiveFingerprint:
-    """A model's cognitive profile — its reasoning signature."""
+    """A model's cognitive profile, i.e. its reasoning signature."""
     model_name: str
     total_cycles: int = 0
     move_distribution: dict[str, float] = field(default_factory=dict)

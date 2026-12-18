@@ -1,5 +1,5 @@
 """
-Cognitive Engine — the governed reasoning loop.
+Cognitive Engine: the governed reasoning loop.
 
 This is NOT an agent. There is no autonomous decision-making.
 There is a governed cognitive loop where linguistic generation is
