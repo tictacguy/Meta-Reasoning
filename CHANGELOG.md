@@ -17,6 +17,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A release workflow for PyPI Trusted Publishing, not active yet, and `SECURITY.md` with private vulnerability reporting. (#28)
 - Tests for the runtime, debugger, benchmark and hallucination modules. (#29)
 - `MetaReasoningError` and `BackendError`, and a versioning and deprecation policy in `docs/versioning.md`. (#19)
+- `ruff` and `mypy --strict` run in CI and must pass. (#16)
 
 ### Fixed
+- `Mutation.to_prompt_constraint()` raises a clear `ValueError` for a BAN or REQUIRE mutation without a target, instead of an `AttributeError`. (#16)
+- The runtime snapshot no longer fails when the last trace has no moves. (#16)
 - `Substrate` no longer crashes when the model returns JSON that is not an object, a trace given as a list, unknown move labels, or invalid numbers. Unknown moves are logged as warnings and the output falls back to a default trace. (#12)
