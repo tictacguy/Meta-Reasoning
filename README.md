@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://pypi.org/project/meta-reasoning/"><img src="https://img.shields.io/pypi/v/meta-reasoning" alt="PyPI"></a>
   <a href="https://pypi.org/project/meta-reasoning/"><img src="https://img.shields.io/pypi/pyversions/meta-reasoning" alt="Python"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue.svg" alt="License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg" alt="License"></a>
   <a href="https://tictacguy.github.io/MetaReasoning/"><img src="https://img.shields.io/badge/website-tictacguy.github.io-blue" alt="Website"></a>
 </p>
 
@@ -334,4 +334,4 @@ The short version: every existing approach keeps the LLM as the cognitive subjec
 
 ## License
 
-Meta-Reasoning is released under the GNU Affero General Public License v3.0 (AGPL-3.0). See [LICENSE](LICENSE) for the full text.
+Meta-Reasoning is released under the GNU Affero General Public License, version 3 or (at your option) any later version (AGPL-3.0-or-later). See [LICENSE](LICENSE) for the full text.
