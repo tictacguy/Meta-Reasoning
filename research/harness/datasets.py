@@ -56,7 +56,7 @@ def _fetch(name: str) -> bytes:
     path = DATA_DIR / f"{name}.data"
     if not path.exists():
         ctx = ssl.create_default_context(cafile=certifi.where())
-        with urllib.request.urlopen(SOURCES[name], timeout=60, context=ctx) as r:  # noqa: S310
+        with urllib.request.urlopen(SOURCES[name], timeout=60, context=ctx) as r:
             path.write_bytes(r.read())
     blob = path.read_bytes()
     digest = hashlib.sha256(blob).hexdigest()

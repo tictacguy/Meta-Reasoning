@@ -8,38 +8,29 @@ All integrations (Claude, OpenClaw, Codex) call into this layer.
 
 from __future__ import annotations
 
-import json
-from dataclasses import asdict
 from typing import Any
 
 from meta_reasoning import (
+    CognitiveCI,
     CognitiveEngine,
-    CognitiveMetrics,
     CognitiveMove,
-    EpistemicLedger,
     Mutation,
     MutationType,
+    ReasoningBudget,
+    ReasoningRuntime,
     ReasoningTrace,
-    StructuredOutput,
+    ReplaySession,
+    adversarial_policy,
+    assert_max_closure,
+    assert_min_entropy,
+    assert_min_move_diversity,
+    assert_no_total_stall,
     assess_hallucination_risk,
     compute_metrics,
     fingerprint_from_result,
-    record_session,
-    ReplaySession,
-    CognitiveCI,
-    assert_min_entropy,
-    assert_no_total_stall,
-    assert_min_move_diversity,
-    assert_max_closure,
-    assert_max_stall_rate,
     strict_diversity_policy,
-    adversarial_policy,
-    ReasoningRuntime,
-    ReasoningBudget,
-    CognitiveState,
 )
 from meta_reasoning.substrate import LLMBackend
-
 
 # ---------------------------------------------------------------------------
 # Internal: mock backend for tool-level execution
@@ -57,7 +48,6 @@ class _PassthroughBackend:
 class _MockBackend:
     """Deterministic mock for testing without an LLM."""
     def __init__(self, moves: list[str] | None = None):
-        import random
         self._moves = moves or ["deduction", "deduction", "deduction"]
 
     def generate(self, messages: list[dict[str, str]]) -> dict[str, Any]:
@@ -252,7 +242,8 @@ def tool_query_failures(
 
 def tool_replay_diff(session_a_json: str, session_b_json: str) -> dict[str, Any]:
     """Diff two serialized replay sessions."""
-    import tempfile, os
+    import os
+    import tempfile
     with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as fa:
         fa.write(session_a_json)
         path_a = fa.name

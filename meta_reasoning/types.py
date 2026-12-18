@@ -13,7 +13,6 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-
 # ---------------------------------------------------------------------------
 # 1. Cognitive Move Taxonomy: the finite alphabet
 # ---------------------------------------------------------------------------
@@ -74,11 +73,14 @@ class Mutation(BaseModel):
 
     def to_prompt_constraint(self) -> str:
         """Translate mutation into a natural-language constraint for the LLM."""
+        if self.type in (MutationType.BAN, MutationType.REQUIRE) and self.target is None:
+            raise ValueError(f"a {self.type.value} mutation needs a target move")
+        target = self.target.value if self.target is not None else ""
         match self.type:
             case MutationType.BAN:
-                return f"You MUST NOT use {self.target.value} in your reasoning."
+                return f"You MUST NOT use {target} in your reasoning."
             case MutationType.REQUIRE:
-                return f"You MUST include at least one {self.target.value} move."
+                return f"You MUST include at least one {target} move."
             case MutationType.LIMIT_DEPTH:
                 return f"Your reasoning chain MUST NOT exceed depth {self.parameter}."
             case MutationType.FORCE_COMPRESSION:

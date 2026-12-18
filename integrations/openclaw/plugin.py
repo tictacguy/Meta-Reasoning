@@ -16,10 +16,11 @@ Usage:
 from __future__ import annotations
 
 import json
+import os
+import sys
 from pathlib import Path
 from typing import Any
 
-import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core import TOOLS
 
@@ -110,7 +111,7 @@ class MetaReasoningPlugin:
         try:
             result = TOOLS[capability_id](**params)
             return {"status": "success", "capability": capability_id, "result": result}
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 (any capability failure is reported to the caller)
             return {
                 "status": "error",
                 "capability": capability_id,
