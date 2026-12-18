@@ -92,6 +92,6 @@ def is_correct(pred: str | None, gold: str, kind: str) -> bool:
 
         try:
             return bool(verify(parse(f"${gold}$"), parse(f"${pred}$")))
-        except Exception:  # math-verify can raise on malformed LaTeX
+        except Exception:  # noqa: BLE001 (math-verify can raise anything on malformed LaTeX)
             return pred.replace(" ", "") == gold.replace(" ", "")
     return normalize(pred, kind) == normalize(gold, kind)
