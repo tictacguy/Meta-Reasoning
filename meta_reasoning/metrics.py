@@ -74,9 +74,9 @@ def _count_violations(trace: ReasoningTrace, mutations: list[Mutation]) -> int:
             violations += 1
         if m.type == MutationType.REQUIRE and m.target not in trace.moves:
             violations += 1
-        if m.type == MutationType.LIMIT_DEPTH and isinstance(m.parameter, int):
-            if trace.depth > m.parameter:
-                violations += 1
+        if (m.type == MutationType.LIMIT_DEPTH and isinstance(m.parameter, int)
+                and trace.depth > m.parameter):
+            violations += 1
     return violations
 
 

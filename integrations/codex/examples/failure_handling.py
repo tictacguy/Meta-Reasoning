@@ -1,6 +1,7 @@
 """Failure handling example: invalid inputs, error recovery."""
 from pydantic import ValidationError
-from integrations.codex.api import MetaReasoningAPI, AnalyzeMetricsInput, QueryFailuresInput
+
+from integrations.codex.api import AnalyzeMetricsInput, MetaReasoningAPI, QueryFailuresInput
 
 api = MetaReasoningAPI()
 

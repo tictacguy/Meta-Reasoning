@@ -1,5 +1,5 @@
 """Simple example: analyze a reasoning trace."""
-from integrations.codex.api import MetaReasoningAPI, AnalyzeMetricsInput
+from integrations.codex.api import AnalyzeMetricsInput, MetaReasoningAPI
 
 api = MetaReasoningAPI()
 result = api.analyze_metrics(AnalyzeMetricsInput(

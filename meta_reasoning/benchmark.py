@@ -10,12 +10,9 @@ Feature 4: Generate a cognitive fingerprint, a profile of how a model
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
 
 from .engine import CognitiveEngine, EngineResult
 from .substrate import LLMBackend
-from .types import CognitiveMetrics, CognitiveMove
-
 
 # ---------------------------------------------------------------------------
 # Feature 4: Cognitive Fingerprint

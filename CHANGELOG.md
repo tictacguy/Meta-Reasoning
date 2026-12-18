@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `openai` is no longer installed with the package, because the library itself never imports it. The OpenAI example needs the new extra: `pip install "meta-reasoning[openai]"`.
 - The license is declared as the SPDX expression `AGPL-3.0-or-later` (PEP 639), with `LICENSE` listed in `license-files`. The build needs setuptools 77 or later. (#8)
 - Exceptions raised by a backend reach the caller as `BackendError`, with the original exception as `__cause__`. Code that caught the backend's own exception types around `engine.run()` should catch `BackendError` instead. (#19)
+- The parser finds the protocol object when the model wraps it in a code fence or adds text before or after it. Before, such output was treated as unstructured and the controller received a default trace. Runs on the same model can therefore produce different traces than with 0.0.5. (#18)
 
 ### Added
 - `py.typed` marker, so type checkers use the package annotations.
@@ -20,7 +21,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `OpenAICompatibleBackend`, a backend for any server that implements the OpenAI chat completions API, written with the standard library only. Plain `http://` is refused for hosts other than localhost unless `allow_insecure_http=True`, and the API key is kept out of `repr()`, errors and logs. (#20)
 - `RetryingBackend`, which retries timeouts, connection errors and HTTP 408, 409, 429, 500, 502, 503 and 504 with exponential backoff. (#20)
 - `TokenUsage` on each `CycleResult` and on `EngineResult`, and `CognitiveEngine(max_tokens=...)`, a token budget that ends the run with `final_outcome == "budget_exhausted"`. (#20)
+- `ruff` and `mypy --strict` run in CI and must pass. (#16)
+- `StructuredOutput.parse_status`: `parsed`, `repaired` or `unstructured`, to see how each model output was read. (#18)
+- `protocol_json_schema()` and `ProtocolOutput`: the output protocol as a JSON Schema, for servers that accept a response schema. (#18)
 - `meta_reasoning.agent`: a supervisor for agent loops. After each step it decides whether to continue, retry, finish, stop or escalate, from observable signals only: tool calls and their arguments, tool errors, proposed answers, tokens and time. Limits on steps, tokens and time always end the run. (#38)
 
 ### Fixed
+- `Mutation.to_prompt_constraint()` raises a clear `ValueError` for a BAN or REQUIRE mutation without a target, instead of an `AttributeError`. (#16)
+- The runtime snapshot no longer fails when the last trace has no moves. (#16)
 - `Substrate` no longer crashes when the model returns JSON that is not an object, a trace given as a list, unknown move labels, or invalid numbers. Unknown moves are logged as warnings and the output falls back to a default trace. (#12)
+- `Substrate` no longer raises `TypeError` when a backend returns non-string content. (#18)
