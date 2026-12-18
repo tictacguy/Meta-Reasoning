@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=77.0", "wheel"]
+requires = ["setuptools>=84.2.1", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -19,13 +19,13 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
-    "pydantic>=2.0",
+    "pydantic>=2.14.4",
 ]
 
 [project.optional-dependencies]
-openai = ["openai>=1.0"]
-mcp = ["mcp>=2,<3"]
-dev = ["pytest>=7.0", "hypothesis>=6.0", "mypy>=1.0", "ruff>=0.4", "mcp>=2,<3"]
+openai = ["openai>=3.69.1"]
+mcp = ["mcp>=2.3.0,<3"]
+dev = ["pytest>=9.2.0", "hypothesis>=6.168.5", "mypy>=2.4.1", "ruff>=0.17.7", "mcp>=2.3.0,<3"]
 
 [project.urls]
 Homepage = "https://tictacguy.github.io/MetaReasoning/"
