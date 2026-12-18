@@ -212,3 +212,19 @@ def test_replay_diff_reports_frames_present_in_one_session_only():
                          frames=[frame(1, "continued"), frame(2, "failed")])
     assert "Cycle 2: only in other (failed)" in short.diff(long)
     assert "Cycle 2: only in self (failed)" in long.diff(short)
+
+
+def test_runtime_snapshot_with_an_empty_trace():
+    from meta_reasoning import LedgerEntry, ReasoningRuntime, ReasoningTrace
+
+    class Silent:
+        def generate(self, messages: list[dict[str, str]]) -> dict[str, Any]:
+            return {"content": ""}
+
+    runtime = ReasoningRuntime(backend=Silent())
+    runtime.ledger.record(LedgerEntry(
+        cycle=1, trace=ReasoningTrace(moves=[], depth=0, confidence_markers=0,
+                                      abstraction_level="low"),
+        metrics=_metrics(), mutations_applied=[], outcome="continued"))
+    snap = runtime.snapshot()
+    assert snap.output is not None and snap.output.content == ""
