@@ -14,9 +14,9 @@ import pytest
 
 pytest.importorskip("mcp")
 
-from meta_reasoning import MCPToolError  # noqa: E402
-from meta_reasoning.agent import AgentLoop, Tool, ToolCall, run_tool  # noqa: E402
-from meta_reasoning.agent.mcp import check_arguments, mcp_tools  # noqa: E402
+from meta_reasoning import MCPToolError
+from meta_reasoning.agent import AgentLoop, Tool, ToolCall, run_tool
+from meta_reasoning.agent.mcp import check_arguments, mcp_tools
 
 SERVER = [str(Path(__file__).parent / "fixtures" / "mcp_server.py")]
 
@@ -145,8 +145,8 @@ def _alive(pid: int) -> bool:
     return True
 
 
-def test_a_server_that_exits_at_once_raises(errlog):
-    with pytest.raises(Exception), \
+def test_a_server_that_exits_at_once_raises_a_typed_error(errlog):
+    with pytest.raises(MCPToolError, match="did not start"), \
             mcp_tools(sys.executable, ["-c", "pass"], allow=["x"], startup_timeout=10,
                       errlog=errlog):
         pass

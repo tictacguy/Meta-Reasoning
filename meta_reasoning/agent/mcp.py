@@ -76,7 +76,7 @@ def mcp_tools(
         cwd: working directory of the server process.
         prefix: added to every tool name, to avoid clashes with other tools.
         startup_timeout: seconds allowed to start the server and list its tools, after which
-            ``TimeoutError`` is raised.
+            ``TimeoutError`` is raised. A server that fails to start raises ``MCPToolError``.
         call_timeout: seconds allowed for each tool call.
         max_output_chars: longer tool results are cut to this length.
         errlog: where the server's stderr goes; the default is ``sys.stderr``.
@@ -136,6 +136,8 @@ class _Client:
             return ready.result(timeout)
         except concurrent.futures.TimeoutError:
             raise TimeoutError(f"the MCP server did not start within {timeout:g} s") from None
+        except Exception as exc:  # the server exited, could not be found, or broke the protocol
+            raise MCPToolError(f"the MCP server did not start: {exc}") from exc
 
     async def _serve(self, ready: concurrent.futures.Future[dict[str, Any]]) -> None:
         from mcp import ClientSession
