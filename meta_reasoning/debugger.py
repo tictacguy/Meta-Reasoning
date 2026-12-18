@@ -10,13 +10,12 @@ Step-by-step inspection of the cognitive loop with:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Callable
+from collections.abc import Callable
+from dataclasses import dataclass
 
 from .engine import CognitiveEngine, CycleResult, EngineResult
 from .substrate import LLMBackend
 from .types import CognitiveMetrics, Mutation
-
 
 # A breakpoint is a predicate on cycle metrics
 BreakpointFn = Callable[[int, CognitiveMetrics, list[Mutation]], bool]

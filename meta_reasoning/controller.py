@@ -23,7 +23,6 @@ from .types import (
     CognitiveMetrics,
     LedgerEntry,
     Mutation,
-    ReasoningTrace,
     StructuredOutput,
 )
 

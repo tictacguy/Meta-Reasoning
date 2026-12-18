@@ -101,6 +101,12 @@ Every LLM generation must include a formal reasoning trace:
 }
 ```
 
+Models do not always follow the format. The parser also finds the object inside a code fence or
+surrounded by text, replaces invalid fields with defaults, and records how it read each output
+in `StructuredOutput.parse_status` (`parsed`, `repaired` or `unstructured`). It never raises on
+malformed output. `protocol_json_schema()` returns the format as a JSON Schema, for servers that
+can enforce one.
+
 ### Cognitive Move Taxonomy
 A finite, observable alphabet:
 `assumption` · `deduction` · `induction` · `abduction` · `analogy` · `contradiction` · `enumeration` · `compression` · `narrative_simulation`

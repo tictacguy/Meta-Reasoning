@@ -19,9 +19,10 @@ import threading
 import time
 import urllib.request
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Protocol
+from typing import Any, ClassVar, Protocol
 
 Messages = list[dict[str, str]]
 
@@ -51,7 +52,7 @@ class Ollama:
         req = urllib.request.Request(f"{self.host}/api/chat", data=json.dumps(body).encode(),
                                      headers={"Content-Type": "application/json"})
         t0 = time.perf_counter()
-        with urllib.request.urlopen(req, timeout=600) as r:  # noqa: S310 (localhost)
+        with urllib.request.urlopen(req, timeout=600) as r:
             data = json.loads(r.read())
         latency = time.perf_counter() - t0
         msg = data.get("message", {})
@@ -73,7 +74,7 @@ class Simulated:
     CognitiveEngine path can be exercised without a model.
     """
 
-    MOVES = ["deduction", "induction", "abduction", "analogy", "enumeration", "assumption",
+    MOVES: ClassVar[list[str]] = ["deduction", "induction", "abduction", "analogy", "enumeration", "assumption",
              "contradiction", "compression"]
 
     def __init__(self, oracle: Callable[[str], tuple[str, str] | None], p_correct: float = 0.6,
@@ -94,7 +95,7 @@ class Simulated:
         if rng.random() < self.p:
             ans = gold
         elif kind == "choice":
-            ans = rng.choice([c for c in "(A) (B) (C) (D) (E)".split() if c != gold])
+            ans = rng.choice([c for c in ["(A)", "(B)", "(C)", "(D)", "(E)"] if c != gold])
         elif kind == "number":
             ans = str(rng.randint(0, 1000))
         else:

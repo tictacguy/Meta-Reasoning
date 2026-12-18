@@ -13,23 +13,22 @@ Usage:
 
 from __future__ import annotations
 
+import os
+import sys
 from typing import Any
 
-import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core import (
-    tool_run_cognitive_loop,
     tool_analyze_metrics,
     tool_assess_hallucination,
     tool_fingerprint,
     tool_query_failures,
     tool_replay_diff,
     tool_run_ci,
+    tool_run_cognitive_loop,
     tool_run_runtime,
 )
-
 from pydantic import BaseModel, Field
-
 
 # ---------------------------------------------------------------------------
 # Input types: what Codex sees when generating code

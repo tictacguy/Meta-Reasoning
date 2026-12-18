@@ -9,10 +9,9 @@ observable, measurable instrumentation units.
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
-
 
 # ---------------------------------------------------------------------------
 # 1. Cognitive Move Taxonomy: the finite alphabet
@@ -44,11 +43,34 @@ class ReasoningTrace(BaseModel):
     abstraction_level: str = Field(description="low | medium | high")
 
 
+ParseStatus = Literal["parsed", "repaired", "unstructured"]
+
+
+class ProtocolOutput(BaseModel):
+    """The JSON object the model is asked to return. See ``protocol_json_schema()``."""
+    content: str
+    reasoning_trace: ReasoningTrace
+
+
+def protocol_json_schema() -> dict[str, Any]:
+    """JSON Schema of the model output protocol, for servers that accept a response schema."""
+    return ProtocolOutput.model_json_schema()
+
+
 class StructuredOutput(BaseModel):
     """Every LLM response MUST conform to this protocol."""
     content: str
     reasoning_trace: ReasoningTrace
     raw: dict[str, Any] | None = Field(default=None, description="Original LLM response payload")
+    parse_status: ParseStatus | None = Field(
+        default=None,
+        description=(
+            "How the model output was read: 'parsed' (the whole text is a JSON object that "
+            "matches the protocol), 'repaired' (the object had to be found inside other text, "
+            "or some fields were invalid and replaced), 'unstructured' (no protocol object; the "
+            "text is kept as content). None when the output was not produced by the parser."
+        ),
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -74,11 +96,14 @@ class Mutation(BaseModel):
 
     def to_prompt_constraint(self) -> str:
         """Translate mutation into a natural-language constraint for the LLM."""
+        if self.type in (MutationType.BAN, MutationType.REQUIRE) and self.target is None:
+            raise ValueError(f"a {self.type.value} mutation needs a target move")
+        target = self.target.value if self.target is not None else ""
         match self.type:
             case MutationType.BAN:
-                return f"You MUST NOT use {self.target.value} in your reasoning."
+                return f"You MUST NOT use {target} in your reasoning."
             case MutationType.REQUIRE:
-                return f"You MUST include at least one {self.target.value} move."
+                return f"You MUST include at least one {target} move."
             case MutationType.LIMIT_DEPTH:
                 return f"Your reasoning chain MUST NOT exceed depth {self.parameter}."
             case MutationType.FORCE_COMPRESSION:
