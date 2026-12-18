@@ -20,6 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `OpenAICompatibleBackend`, a backend for any server that implements the OpenAI chat completions API, written with the standard library only. Plain `http://` is refused for hosts other than localhost unless `allow_insecure_http=True`, and the API key is kept out of `repr()`, errors and logs. (#20)
 - `RetryingBackend`, which retries timeouts, connection errors and HTTP 408, 409, 429, 500, 502, 503 and 504 with exponential backoff. (#20)
 - `TokenUsage` on each `CycleResult` and on `EngineResult`, and `CognitiveEngine(max_tokens=...)`, a token budget that ends the run with `final_outcome == "budget_exhausted"`. (#20)
+- `meta_reasoning.agent`: a supervisor for agent loops. After each step it decides whether to continue, retry, finish, stop or escalate, from observable signals only: tool calls and their arguments, tool errors, proposed answers, tokens and time. Limits on steps, tokens and time always end the run. (#38)
 
 ### Fixed
 - `Substrate` no longer crashes when the model returns JSON that is not an object, a trace given as a list, unknown move labels, or invalid numbers. Unknown moves are logged as warnings and the output falls back to a default trace. (#12)
