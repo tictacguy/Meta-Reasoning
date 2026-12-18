@@ -1,10 +1,10 @@
 """
-Reasoning Runtime — first-class reasoning as a computational process.
+Reasoning Runtime: first-class reasoning as a computational process.
 
 The runtime does for reasoning what the JVM does for Java:
 separates the language from the control of execution.
 
-Reasoning is no longer text that flows — it is a process with:
+Reasoning is no longer text that flows. It is a process with:
 - Explicit states and typed transitions
 - Forking as a native primitive
 - Budget as a consumable resource
@@ -71,7 +71,7 @@ class FailureType(str, Enum):
 
 @dataclass
 class RuntimeFailure:
-    """A typed, inspectable failure — not an exception, a first-class result."""
+    """A typed, inspectable failure: not an exception, but a first-class result."""
     type: FailureType
     state: CognitiveState
     message: str
@@ -134,7 +134,7 @@ class ReasoningBudget:
 # Transition Rules
 # ---------------------------------------------------------------------------
 
-# Default allowed transitions. The runtime enforces these — the model cannot bypass them.
+# Default allowed transitions. The runtime enforces these and the model cannot bypass them.
 DEFAULT_TRANSITIONS: dict[CognitiveState, list[CognitiveState]] = {
     CognitiveState.INITIAL: [CognitiveState.ANALYSIS],
     CognitiveState.ANALYSIS: [CognitiveState.HYPOTHESIS, CognitiveState.REFLECTION, CognitiveState.FAILED],
@@ -157,7 +157,7 @@ STATE_INSTRUCTIONS: dict[CognitiveState, str] = {
 
 
 # ---------------------------------------------------------------------------
-# Transition Policy — metrics-driven, not text-driven
+# Transition Policy: metrics-driven, not text-driven
 # ---------------------------------------------------------------------------
 
 TransitionFn = Callable[[CognitiveState, CognitiveMetrics, ReasoningBudget], CognitiveState]
@@ -208,7 +208,7 @@ def default_transition_policy(
 
 
 # ---------------------------------------------------------------------------
-# State Snapshot — for forking and debugging
+# State Snapshot: for forking and debugging
 # ---------------------------------------------------------------------------
 
 @dataclass
@@ -241,7 +241,7 @@ class StateSnapshot:
 
 @dataclass
 class ForkResult:
-    """Result of a cognitive fork — two branches from the same state."""
+    """Result of a cognitive fork: two branches from the same state."""
     branch_id: int
     mutations_applied: list[Mutation]
     result: RuntimeResult

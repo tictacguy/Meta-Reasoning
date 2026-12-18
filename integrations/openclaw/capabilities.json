@@ -181,7 +181,7 @@
     {
       "id": "run_runtime",
       "name": "Reasoning Runtime",
-      "description": "Execute a full state-machine governed reasoning process. Enforces explicit cognitive states (INITIAL → ANALYSIS → HYPOTHESIS → VALIDATION → REFLECTION → FINAL) with typed transitions driven by metrics. Supports budget management, forking, and typed failures. The model does not choose to reflect — the runtime forces it.",
+      "description": "Execute a full state-machine governed reasoning process. Enforces explicit cognitive states (INITIAL → ANALYSIS → HYPOTHESIS → VALIDATION → REFLECTION → FINAL) with typed transitions driven by metrics. Supports budget management, forking, and typed failures. The model does not choose to reflect; the runtime forces it.",
       "category": "reasoning",
       "cost": "high",
       "latency": "high",

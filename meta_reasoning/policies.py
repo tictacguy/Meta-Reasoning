@@ -1,5 +1,5 @@
 """
-Reasoning Policies — cognitive governance as code.
+Reasoning Policies: cognitive governance as code.
 
 Policies are formal rules that translate observed metrics into mutations.
 They replace the default mutation engine, making reasoning:

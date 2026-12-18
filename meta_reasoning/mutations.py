@@ -1,5 +1,5 @@
 """
-Mutation Engine — generates cognitive mutations from observed metrics.
+Mutation Engine: generates cognitive mutations from observed metrics.
 
 The controller does not say "reason better".
 It says: "deduction is banned", "analogy is required", "compress to 2 concepts".
@@ -13,7 +13,7 @@ from .types import CognitiveMetrics, CognitiveMove, Mutation, MutationType
 
 def generate_mutations(metrics: CognitiveMetrics, cycle: int) -> list[Mutation]:
     """Produce a list of mutations based on current cognitive metrics.
-    Pressure increases with cycle count — improvisation through constraint."""
+    Pressure increases with cycle count: improvisation through constraint."""
     mutations: list[Mutation] = []
 
     # Ban dominant strategy
@@ -43,7 +43,7 @@ def generate_mutations(metrics: CognitiveMetrics, cycle: int) -> list[Mutation]:
         mutations.append(Mutation(
             type=MutationType.FORCE_COMPRESSION,
             parameter=2,
-            reason=f"Strategy repetition — compress to break pattern",
+            reason=f"Strategy repetition, compress to break pattern",
         ))
 
     # Premature closure → require contradiction search
@@ -75,7 +75,7 @@ def generate_mutations(metrics: CognitiveMetrics, cycle: int) -> list[Mutation]:
         mutations.append(Mutation(
             type=MutationType.REQUIRE,
             target=_pick_absent_move(metrics) or CognitiveMove.NARRATIVE_SIMULATION,
-            reason="Baseline perturbation — no cycle without mutation",
+            reason="Baseline perturbation: no cycle without mutation",
         ))
 
     return mutations

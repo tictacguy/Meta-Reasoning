@@ -32,7 +32,7 @@ from pydantic import BaseModel, Field
 
 
 # ---------------------------------------------------------------------------
-# Input types — what Codex sees when generating code
+# Input types: what Codex sees when generating code
 # ---------------------------------------------------------------------------
 
 class RunCognitiveLoopInput(BaseModel):
@@ -99,7 +99,7 @@ class RunRuntimeInput(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Output types — what Codex sees when reading results
+# Output types: what Codex sees when reading results
 # ---------------------------------------------------------------------------
 
 class CycleMetrics(BaseModel):
@@ -204,7 +204,7 @@ class CIResult(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# API class — the single entry point for Codex
+# API class: the single entry point for Codex
 # ---------------------------------------------------------------------------
 
 class MetaReasoningAPI:
@@ -246,7 +246,7 @@ class MetaReasoningAPI:
         return ReplayDiffResult(**raw)
 
     def run_runtime(self, input: RunRuntimeInput) -> RuntimeResultOutput:
-        """Execute the Reasoning Runtime — state-machine governed reasoning."""
+        """Execute the Reasoning Runtime (state-machine governed reasoning)."""
         raw = tool_run_runtime(
             task=input.task, max_cycles=input.max_cycles, max_branches=input.max_branches,
             max_depth=input.max_depth, max_tokens=input.max_tokens, policy=input.policy,

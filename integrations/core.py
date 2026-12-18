@@ -313,7 +313,7 @@ def tool_run_runtime(
     policy: str | None = None,
     backend: LLMBackend | None = None,
 ) -> dict[str, Any]:
-    """Execute the Reasoning Runtime — a full state-machine governed process."""
+    """Execute the Reasoning Runtime, a full state-machine governed process."""
     _backend = backend or _MockBackend()
     budget = ReasoningBudget(
         max_cycles=max_cycles, max_branches=max_branches,

@@ -1,5 +1,5 @@
 """
-Cognitive Controller (Level 2) — the heart of the SDK.
+Cognitive Controller (Level 2): the heart of the SDK.
 
 The controller is semantically blind. It does NOT evaluate whether
 a response is "correct". It observes:
@@ -73,7 +73,7 @@ class CognitiveController:
             failure_reason = f"Too many constraint violations ({metrics.constraint_violations})"
         elif metrics.strategy_repetition >= 1.0 and self._cycle > 2:
             outcome = "failed"
-            failure_reason = "Complete strategy repetition — cognitive stall"
+            failure_reason = "Complete strategy repetition (cognitive stall)"
         else:
             outcome = "continued"
 
