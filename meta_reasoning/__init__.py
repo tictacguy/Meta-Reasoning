@@ -8,6 +8,7 @@ it is an emergent dynamic of external control.
 from importlib.metadata import PackageNotFoundError, version
 
 from .controller import CognitiveController
+from .errors import BackendError, MetaReasoningError
 from .engine import CognitiveEngine, CycleResult, EngineResult
 from .ledger import EpistemicLedger, FailureAtlas
 from .metrics import compute_metrics
@@ -79,6 +80,9 @@ except PackageNotFoundError:  # running from a source tree that is not installed
 
 __all__ = [
     "__version__",
+    # Errors
+    "MetaReasoningError",
+    "BackendError",
     # Core
     "CognitiveController",
     "CognitiveEngine",
