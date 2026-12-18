@@ -75,8 +75,20 @@ class OpenAICompatibleBackend:
         return text.replace(self._api_key, "[redacted]") if self._api_key else text
 
     def generate(self, messages: list[dict[str, str]]) -> dict[str, Any]:
+        return self.chat(messages)
+
+    def chat(self, messages: list[dict[str, Any]],
+             tools: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+        """Send a conversation, optionally with tool definitions in the OpenAI format.
+
+        Returns ``content``, ``usage`` and ``tool_calls``: a list of ``{"id", "name",
+        "arguments", "raw_arguments"}``, where ``arguments`` is the decoded JSON object, or
+        None when the model sent arguments that are not a JSON object.
+        """
         body: dict[str, Any] = {"model": self.model, "messages": messages,
                                 "temperature": self.temperature, **self.extra_body}
+        if tools:
+            body["tools"] = tools
         if self.max_tokens is not None:
             body["max_tokens"] = self.max_tokens
         if self.json_mode:
@@ -99,10 +111,29 @@ class OpenAICompatibleBackend:
         except json.JSONDecodeError as e:
             raise BackendError(f"invalid JSON from {self.base_url}") from e
         try:
-            content = data["choices"][0]["message"]["content"] or ""
-        except (KeyError, IndexError, TypeError) as e:
+            message = data["choices"][0]["message"]
+            content = message.get("content") or ""
+            calls = [_tool_call(c) for c in message.get("tool_calls") or []]
+        except (KeyError, IndexError, TypeError, AttributeError) as e:
             raise BackendError(f"unexpected response shape from {self.base_url}") from e
-        return {"content": content, "usage": data.get("usage", {})}
+        return {"content": content, "usage": data.get("usage", {}), "tool_calls": calls}
+
+
+def _tool_call(raw: dict[str, Any]) -> dict[str, Any]:
+    """Normalize one tool call from an OpenAI-style response."""
+    fn = raw["function"]
+    raw_args = fn.get("arguments") or "{}"
+    if isinstance(raw_args, dict):  # some servers send an object instead of a JSON string
+        args: dict[str, Any] | None = raw_args
+        raw_args = json.dumps(raw_args)
+    else:
+        try:
+            decoded = json.loads(raw_args)
+        except (TypeError, ValueError):
+            decoded = None
+        args = decoded if isinstance(decoded, dict) else None
+    return {"id": str(raw.get("id") or ""), "name": str(fn["name"]), "arguments": args,
+            "raw_arguments": str(raw_args)}
 
 
 def _is_transient(exc: Exception) -> bool:
@@ -133,10 +164,21 @@ class RetryingBackend:
         self._sleep = sleep
 
     def generate(self, messages: list[dict[str, str]]) -> dict[str, Any]:
+        return self._retry(lambda: self._backend.generate(messages))
+
+    def chat(self, messages: list[dict[str, Any]],
+             tools: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+        """Like ``generate``, for backends that support tool calling (see ``chat``)."""
+        chat = getattr(self._backend, "chat", None)
+        if chat is None:
+            raise TypeError(f"{type(self._backend).__name__} does not support tool calling")
+        return self._retry(lambda: chat(messages, tools))
+
+    def _retry(self, call: Callable[[], dict[str, Any]]) -> dict[str, Any]:
         delay = self._initial_delay
         for attempt in range(1, self._attempts + 1):
             try:
-                return self._backend.generate(messages)
+                return call()
             except Exception as e:
                 if attempt == self._attempts or not self._retry_if(e):
                     raise

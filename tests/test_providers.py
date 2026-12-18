@@ -264,3 +264,68 @@ def test_api_key_is_not_in_errors_even_if_the_server_echoes_it(server, caplog):
         b.generate([{"role": "user", "content": "hi"}])
     assert SECRET not in str(info.value) and "[redacted]" in str(info.value)
     assert SECRET not in caplog.text
+
+
+# ---------------------------------------------------------------------------
+# Tool calling
+# ---------------------------------------------------------------------------
+
+def _tool_response(arguments: Any) -> dict[str, Any]:
+    return {"choices": [{"message": {"content": None, "tool_calls": [
+        {"id": "call_1", "type": "function",
+         "function": {"name": "add", "arguments": arguments}}]}}],
+            "usage": {"prompt_tokens": 7, "completion_tokens": 3}}
+
+
+def test_chat_sends_tools_and_reads_tool_calls(server):
+    s = server(body=_tool_response('{"a": 1, "b": 2}'))
+    spec = {"type": "function", "function": {"name": "add", "parameters": {"type": "object"}}}
+    out = OpenAICompatibleBackend(model="m", base_url=s.url).chat(
+        [{"role": "user", "content": "1+2"}], tools=[spec])
+    assert s.requests[0]["body"]["tools"] == [spec]
+    assert out["content"] == ""
+    assert out["tool_calls"] == [{"id": "call_1", "name": "add", "arguments": {"a": 1, "b": 2},
+                                  "raw_arguments": '{"a": 1, "b": 2}'}]
+    assert TokenUsage.from_response(out) == TokenUsage(7, 3)
+
+
+def test_chat_keeps_arguments_that_are_not_a_json_object_as_raw_text(server):
+    for raw in ('{"a": 1', '[1, 2]'):
+        out = OpenAICompatibleBackend(model="m", base_url=server(body=_tool_response(raw)).url).chat([])
+        assert out["tool_calls"][0]["arguments"] is None
+        assert out["tool_calls"][0]["raw_arguments"] == raw
+
+
+def test_chat_accepts_arguments_sent_as_an_object(server):
+    out = OpenAICompatibleBackend(model="m", base_url=server(body=_tool_response({"a": 1})).url).chat([])
+    assert out["tool_calls"][0]["arguments"] == {"a": 1}
+
+
+def test_generate_sends_no_tools(server):
+    s = server(body={"choices": [{"message": {"content": "hi"}}]})
+    assert OpenAICompatibleBackend(model="m", base_url=s.url).generate([])["content"] == "hi"
+    assert "tools" not in s.requests[0]["body"]
+
+
+def test_retrying_backend_retries_chat_and_rejects_backends_without_it():
+    calls = []
+
+    class Flaky:
+        def generate(self, messages):
+            return {"content": ""}
+
+        def chat(self, messages, tools=None):
+            calls.append(tools)
+            if len(calls) == 1:
+                raise BackendError("busy", retryable=True)
+            return {"content": "ok", "tool_calls": []}
+
+    out = RetryingBackend(Flaky(), sleep=lambda _: None).chat([], tools=[{"x": 1}])
+    assert out["content"] == "ok" and calls == [[{"x": 1}], [{"x": 1}]]
+
+    class TextOnly:
+        def generate(self, messages):
+            return {"content": ""}
+
+    with pytest.raises(TypeError, match="tool calling"):
+        RetryingBackend(TextOnly()).chat([])
