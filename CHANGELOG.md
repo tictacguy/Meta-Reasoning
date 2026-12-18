@@ -21,6 +21,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `RetryingBackend`, which retries timeouts, connection errors and HTTP 408, 409, 429, 500, 502, 503 and 504 with exponential backoff. (#20)
 - `TokenUsage` on each `CycleResult` and on `EngineResult`, and `CognitiveEngine(max_tokens=...)`, a token budget that ends the run with `final_outcome == "budget_exhausted"`. (#20)
 - `ruff` and `mypy --strict` run in CI and must pass. (#16)
+- CI measures test coverage of the package and fails below 84%, and runs the mock example on every Python version. (#22)
 
 ### Fixed
 - `Mutation.to_prompt_constraint()` raises a clear `ValueError` for a BAN or REQUIRE mutation without a target, instead of an `AttributeError`. (#16)

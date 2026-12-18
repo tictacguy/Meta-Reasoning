@@ -26,6 +26,26 @@ jobs:
         run: python -m pip install -e ".[dev]"
       - name: Run tests
         run: python -m pytest tests/ -v
+      - name: Run the mock example
+        run: python -m examples.mock_example
+
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: python -m pip install -e ".[dev]" "coverage==7.18.0"
+      - name: Measure coverage
+        run: python -m coverage run --source=meta_reasoning -m pytest tests/ -q
+      # The minimum starts at the current level. Raise it when tests are added; never lower it
+      # without saying why in the pull request.
+      - name: Check the minimum
+        run: python -m coverage report --show-missing --fail-under=84
 
   lint:
     runs-on: ubuntu-latest
