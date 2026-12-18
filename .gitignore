@@ -15,3 +15,6 @@ venv/
 bedrock.py
 bedrock_ledger.json
 examples/bedrock_example.py
+research/data/
+research/cache/
+research/results/

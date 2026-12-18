@@ -1,0 +1,21 @@
+{
+  "name": "main-llama3.2-1b",
+  "_note": "Main experiment, local model, zero cost. One run first; a second run only where the intervals do not allow a conclusion.",
+  "backend": {"type": "ollama", "model": "llama3.2:1b", "temperature": 0.7, "max_tokens": 2048, "num_ctx": 4096},
+  "benchmarks": {"gsm8k": 50, "math500": 50, "bbh": 50},
+  "subset_seed": 0,
+  "runs": 1,
+  "workers": 2,
+  "methods": {"cot": 6, "json": 1, "engine": 6, "engine_nomut": 6, "portfolio": 6},
+  "rules": {
+    "cot": ["first", "vote@3", "vote@6", "stop2@6"],
+    "json": ["first"],
+    "engine": ["first", "last", "vote@3", "vote@6", "stop2@6"],
+    "engine_nomut": ["first", "last", "vote@6", "stop2@6"],
+    "portfolio": ["first", "vote@3", "vote@6", "stop2@6"]
+  },
+  "reference": ["cot", "first"],
+  "assumed_output_tokens_per_call": {"default": 350},
+  "measured_output_tokens_per_s": 13.7,
+  "measured_prompt_tokens_per_s": 400
+}
