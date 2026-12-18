@@ -71,12 +71,14 @@ class ToolResult:
 class Step:
     """One step of an agent: a model turn and the tool calls it made, if any.
 
-    ``answer`` is the final answer the model proposed in this step, or None.
+    ``answer`` is the final answer the model proposed in this step, or None. ``duration_s`` is
+    the time spent on the step (model call and tools), or 0 when unknown.
     """
 
     tool_results: tuple[ToolResult, ...] = ()
     answer: str | None = None
     usage: TokenUsage = field(default_factory=TokenUsage)
+    duration_s: float = 0.0
 
 
 @dataclass(frozen=True)
