@@ -76,6 +76,8 @@ class Substrate:
 
         try:
             raw = self._backend.generate(messages)
+        except BackendError:
+            raise
         except Exception as e:
             raise BackendError(f"backend {type(self._backend).__name__} failed: {e}") from e
         if not isinstance(raw, dict):

@@ -23,6 +23,7 @@ from .ledger import EpistemicLedger
 from .plugins import PluginRegistry
 from .substrate import LLMBackend, Substrate
 from .types import CognitiveMetrics, StructuredOutput
+from .usage import TokenUsage
 
 
 @dataclass
@@ -32,6 +33,7 @@ class CycleResult:
     output: StructuredOutput
     metrics: CognitiveMetrics
     outcome: str
+    usage: TokenUsage = field(default_factory=TokenUsage)
 
 
 @dataclass
@@ -44,6 +46,14 @@ class EngineResult:
     def final_output(self) -> StructuredOutput | None:
         return self.cycles[-1].output if self.cycles else None
 
+    @property
+    def usage(self) -> TokenUsage:
+        """Tokens used by all cycles, as reported by the backend."""
+        total = TokenUsage()
+        for c in self.cycles:
+            total = total + c.usage
+        return total
+
 
 class CognitiveEngine:
     """Orchestrates the governed cognitive loop."""
@@ -55,7 +65,14 @@ class CognitiveEngine:
         max_violations: int = 2,
         policy: object | None = None,
         plugin_registry: PluginRegistry | None = None,
+        max_tokens: int | None = None,
     ) -> None:
+        """``max_tokens`` caps the tokens a run may use, as reported by the backend. The engine
+        checks it before each cycle, so the last cycle can go over the cap; the run then ends
+        with ``final_outcome == "budget_exhausted"``. Backends that report no usage count as 0."""
+        if max_tokens is not None and max_tokens <= 0:
+            raise ValueError("max_tokens must be positive")
+        self._max_tokens = max_tokens
         self._substrate = Substrate(backend)
         self._ledger = EpistemicLedger()
         self._controller = CognitiveController(
@@ -79,6 +96,10 @@ class CognitiveEngine:
         result = EngineResult()
 
         for _ in range(self._max_cycles):
+            if self._max_tokens is not None and result.usage.total_tokens >= self._max_tokens:
+                result.final_outcome = "budget_exhausted"
+                return result
+
             mutations = self._controller.get_mutations()
             history_summary = self._ledger.summary_for_prompt()
 
@@ -96,6 +117,7 @@ class CognitiveEngine:
                 output=output,
                 metrics=metrics,
                 outcome=outcome,
+                usage=TokenUsage.from_response(output.raw),
             )
             result.cycles.append(cycle_result)
 

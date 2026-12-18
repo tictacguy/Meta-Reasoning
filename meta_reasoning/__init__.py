@@ -44,6 +44,7 @@ from .plugins import MetricPlugin, MutationPlugin, PluginRegistry, get_default_r
 
 # Feature 2: Reasoning Policies
 from .policies import PolicyRule, ReasoningPolicy, adversarial_policy, strict_diversity_policy
+from .providers import OpenAICompatibleBackend, RetryingBackend
 
 # Feature 6: Deterministic Replay
 from .replay import ReplaySession, record_session
@@ -71,6 +72,7 @@ from .types import (
     ReasoningTrace,
     StructuredOutput,
 )
+from .usage import TokenUsage
 
 try:
     __version__ = version("meta-reasoning")
@@ -82,6 +84,10 @@ __all__ = [  # noqa: RUF022 (grouped by feature, not sorted)
     # Errors
     "MetaReasoningError",
     "BackendError",
+    # Backends and usage
+    "OpenAICompatibleBackend",
+    "RetryingBackend",
+    "TokenUsage",
     # Core
     "CognitiveController",
     "CognitiveEngine",

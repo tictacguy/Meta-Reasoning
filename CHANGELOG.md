@@ -17,6 +17,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A release workflow for PyPI Trusted Publishing, not active yet, and `SECURITY.md` with private vulnerability reporting. (#28)
 - Tests for the runtime, debugger, benchmark and hallucination modules. (#29)
 - `MetaReasoningError` and `BackendError`, and a versioning and deprecation policy in `docs/versioning.md`. (#19)
+- `OpenAICompatibleBackend`, a backend for any server that implements the OpenAI chat completions API, written with the standard library only. Plain `http://` is refused for hosts other than localhost unless `allow_insecure_http=True`, and the API key is kept out of `repr()`, errors and logs. (#20)
+- `RetryingBackend`, which retries timeouts, connection errors and HTTP 408, 409, 429, 500, 502, 503 and 504 with exponential backoff. (#20)
+- `TokenUsage` on each `CycleResult` and on `EngineResult`, and `CognitiveEngine(max_tokens=...)`, a token budget that ends the run with `final_outcome == "budget_exhausted"`. (#20)
 - `ruff` and `mypy --strict` run in CI and must pass. (#16)
 
 ### Fixed

@@ -31,6 +31,7 @@ from .types import (
     Mutation,
     StructuredOutput,
 )
+from .usage import TokenUsage
 
 # ---------------------------------------------------------------------------
 # Cognitive States
@@ -432,7 +433,10 @@ class ReasoningRuntime:
 
         metrics = self._controller.observe(output)
         outcome = self._controller.decide(output, metrics)
-        self._budget.consume_cycle(token_estimate=len(output.content))
+        # Charge the tokens the backend reported; without usage data, estimate about four
+        # characters per token from the visible output.
+        used = TokenUsage.from_response(output.raw).total_tokens or max(1, len(output.content) // 4)
+        self._budget.consume_cycle(token_estimate=used)
 
         # Save snapshot
         self._snapshots.append(self._take_snapshot())
