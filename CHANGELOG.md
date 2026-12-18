@@ -24,6 +24,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `ruff` and `mypy --strict` run in CI and must pass. (#16)
 - `StructuredOutput.parse_status`: `parsed`, `repaired` or `unstructured`, to see how each model output was read. (#18)
 - `protocol_json_schema()` and `ProtocolOutput`: the output protocol as a JSON Schema, for servers that accept a response schema. (#18)
+- CI measures test coverage of the package and fails below 84%, and runs the mock example on every Python version. (#22)
 
 ### Fixed
 - `Mutation.to_prompt_constraint()` raises a clear `ValueError` for a BAN or REQUIRE mutation without a target, instead of an `AttributeError`. (#16)
