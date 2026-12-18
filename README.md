@@ -297,6 +297,36 @@ for cycle in result.cycles:
 engine.ledger.save("session.json")
 ```
 
+### Built-in backend for OpenAI-compatible APIs
+
+`OpenAICompatibleBackend` calls any server that implements the OpenAI chat completions API
+(OpenAI, vLLM, Ollama, LM Studio and others) using only the standard library, so it needs no
+extra package. `RetryingBackend` retries transient failures (timeouts, connection errors, HTTP
+408, 409, 429, 500, 502, 503 and 504) with exponential backoff.
+
+```python
+from meta_reasoning import CognitiveEngine, OpenAICompatibleBackend, RetryingBackend
+
+backend = RetryingBackend(
+    OpenAICompatibleBackend(model="gpt-4o-mini"),  # reads OPENAI_API_KEY
+    attempts=3,
+)
+# A local server: plain http is accepted only for localhost
+local = OpenAICompatibleBackend(model="llama3.2:1b", base_url="http://localhost:11434/v1")
+
+engine = CognitiveEngine(backend=backend, max_cycles=5, max_tokens=20_000)
+result = engine.run("Your task here")
+print(result.final_outcome, result.usage.total_tokens)
+```
+
+- `max_tokens` on the engine is a budget for the whole run, counted from the usage the backend
+  reports. It is checked before each cycle, so a run can exceed it by at most one cycle; when
+  it is reached the run ends with `final_outcome == "budget_exhausted"`.
+- Plain `http://` to a host other than localhost is refused unless you pass
+  `allow_insecure_http=True`. The API key never appears in `repr()`, in error messages or in
+  logs.
+- Backend failures are raised as `BackendError`; see [docs/versioning.md](docs/versioning.md).
+
 ## Running Tests
 
 ```bash
