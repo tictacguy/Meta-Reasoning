@@ -29,6 +29,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Agent runs can be exported as JSON with `AgentResult.to_dict()` and `save()`: outcome, totals, policy, and each step with its tool calls, timing and decision. Content (task, answer, tool arguments and outputs) is left out unless `include_content=True`. Each decision is also logged on the `meta_reasoning.agent` logger with structured fields and no content. (#21)
 - `meta_reasoning.agent.mcp.mcp_tools()` exposes tools from an MCP server over stdio as `Tool` objects, with the optional extra `pip install "meta-reasoning[mcp]"`. Only the tools named in `allow` are exposed. The server starts without a shell and, by default, with a minimal environment. Calls have a timeout, arguments are checked against the tool's input schema, outputs and descriptions are cut, and server errors raise `MCPToolError`. (#44)
 - `Tool(dangerous=True)` and `AgentLoop(approve=...)`. A dangerous tool runs only when `approve` returns `True`; without an approver it is refused, and the refusal counts as a failed tool call. MCP tools are dangerous unless listed in `trusted`. (#44)
+- CI measures test coverage of the package and fails below 84%, and runs the mock example on every Python version. (#22)
 
 ### Fixed
 - `Mutation.to_prompt_constraint()` raises a clear `ValueError` for a BAN or REQUIRE mutation without a target, instead of an `AttributeError`. (#16)
